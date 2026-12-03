@@ -140,16 +140,16 @@ export default function PrivacyPage() {
           <h2>How long we keep it</h2>
           <p>
             Account data lasts as long as the account. Submissions last until you delete them
-            or delete the workspace; attached files can be set to expire sooner. When you
+            or we delete the workspace at your request; attached files can be set to expire sooner. When you
             delete something it is deleted from the database, and it leaves the database
             provider’s backups as they roll over.
           </p>
 
           <h2>Your rights, and how to use them</h2>
           <p>
-            You can export your submissions and delete your workspace from inside the app. For
-            anything else about your account &mdash; a copy of what we hold, a correction,
-            deleting the account itself &mdash; get in touch through{" "}
+            You can export and delete submissions from inside the app. For anything else
+            &mdash; a copy of what we hold, a correction, deleting a workspace or the account
+            itself &mdash; get in touch through{" "}
             <TextLink href="https://corey.co" external>
               corey.co
             </TextLink>{" "}
