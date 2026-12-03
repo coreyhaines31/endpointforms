@@ -1,7 +1,7 @@
 import { Container } from "@/components/container";
 import { PageHeader } from "@/components/page-header";
 import { TextLink } from "@/components/text-link";
-import { WaitlistForm } from "@/components/waitlist-form";
+import { SignupCta } from "@/components/signup-cta";
 import { ARGUMENT_PATH } from "@/lib/site";
 import { TOOLS, toolPath, type ToolEntry } from "@/lib/tools/registry";
 
@@ -115,13 +115,10 @@ export function ToolPage({
           <p className="mt-6 max-w-[62ch] text-base text-foreground">
             Endpoint Forms is an open-source form builder for marketers: forms
             built to convert, data that goes wherever you need it, and every
-            submission carrying what it turned out to be worth. It is not shipped
-            yet. The waitlist is where we tell you when it is.
+            submission carrying what it turned out to be worth. It is live, and
+            free while we&rsquo;re early.
           </p>
-          {/* The eight calculators are eight form placements (#24). The signup
-              carries which one it came from — the tool's own slug, never
-              anything typed into the calculator above it. */}
-          <WaitlistForm className="mt-8" note="Waitlist" tool={tool.slug} />
+          <SignupCta className="mt-8" />
         </div>
       </Container>
     </main>

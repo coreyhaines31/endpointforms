@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { Container } from "@/components/container";
 import { PageHeader } from "@/components/page-header";
 import { TextLink } from "@/components/text-link";
-import { WaitlistForm } from "@/components/waitlist-form";
+import { SignupCta } from "@/components/signup-cta";
 import { ARGUMENT_PATH } from "@/lib/site";
 
 const title = "For in-house PPC and demand gen";
 const description =
-  "You are measured on cost per lead. Sales is measured on closed deals. Endpoint Forms is a form builder for the middle nobody owns — provenance on every submission, and the outcome written back onto it. Pre-launch.";
+  "You are measured on cost per lead. Sales is measured on closed deals. Endpoint Forms is a form builder for the middle nobody owns — provenance on every submission, and the outcome written back onto it.";
 
 export const metadata: Metadata = {
   title: `${title} — Endpoint Forms`,
@@ -90,8 +90,8 @@ export default function InHousePpcPage() {
         }
         meta={
           <p className="max-w-[62ch] border-l border-border-control pl-4 text-sm text-muted-foreground">
-            Endpoint Forms is pre-launch. No customers, no case studies, nothing to trial. This
-            page is about the job, and about what is specified to do it.
+            Endpoint Forms is newly launched. No case studies yet. This page is about the job,
+            and about what the product does for it.
           </p>
         }
       />
@@ -228,10 +228,9 @@ export default function InHousePpcPage() {
             </h2>
             <p className="mt-5 max-w-[56ch] text-base text-muted-foreground">
               One form, the one your paid traffic hits, with the rest of your stack untouched.
-              Endpoint Forms is pre-launch, so this is a waitlist rather than a trial &mdash;
-              one email, when there is something to look at.
+              It&rsquo;s free while we&rsquo;re early.
             </p>
-            <WaitlistForm className="mt-8" />
+            <SignupCta className="mt-8" />
           </div>
 
           <aside className="self-start border border-border bg-card p-6">

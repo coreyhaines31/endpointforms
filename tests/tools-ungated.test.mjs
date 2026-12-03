@@ -31,11 +31,11 @@ for (const dir of toolDirs) {
 }
 
 const shell = readFileSync("src/components/tools/tool-page.tsx", "utf8");
-const waitlistAt = shell.indexOf("<WaitlistForm");
+const waitlistAt = shell.indexOf("<SignupCta");
 const childrenAt = shell.indexOf("{children}");
-t("waitlist renders after the calculator, not before it",
-  waitlistAt === -1 || childrenAt === -1 || waitlistAt > childrenAt,
-  `WaitlistForm at ${waitlistAt}, children at ${childrenAt}`);
+t("sign-up call to action renders after the calculator, not before it",
+  waitlistAt !== -1 && childrenAt !== -1 && waitlistAt > childrenAt,
+  `SignupCta at ${waitlistAt}, children at ${childrenAt}`);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

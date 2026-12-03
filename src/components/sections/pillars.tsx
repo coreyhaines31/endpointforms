@@ -18,7 +18,7 @@ const pillars = [
     panel: <VerdictPanel />,
     capability: "Verdict + Hindsight + Yield",
     claim: "Score your forms on what the leads were worth, not how many there were.",
-    body: "Every submission gets a verdict back — won, lost, disqualified, and a value — from CRM sync or a one-line webhook. Split tests rank variants on Yield, not completion rate. The variant that produces revenue wins, even when it produces fewer fills.",
+    body: "Every submission gets a verdict back — won, lost, disqualified, and a value — from a one-line webhook your CRM can call, or marked by hand. Split tests rank variants on Yield, not completion rate. The variant that produces revenue wins, even when it produces fewer fills.",
     aside:
       "Awaiting verdict is a first-class state. Most submissions will sit in it, and we’d rather show you that than a confident winner from n=12.",
   },
@@ -26,7 +26,7 @@ const pillars = [
     panel: <MeteredPanel />,
     capability: "Pricing",
     claim: "You shouldn’t pay per submission when most submissions aren’t people.",
-    body: "We’re not the cheapest — Tally is, and we won’t pretend otherwise. What we won’t do is meter you by the submission in a year when the majority of submissions are automated. Exports are never paywalled and the free tier isn’t a demo.",
+    body: "We’re not the cheapest — Tally is, and we won’t pretend otherwise. What we won’t do is meter you by the submission in a year when the majority of submissions are automated. Exports are never paywalled, and the hosted version is free while we’re early.",
     aside:
       "This is the reason you can say yes. It is never the reason to start looking.",
   },
@@ -69,8 +69,8 @@ export function Pillars() {
 
         <p className="mt-8 max-w-[68ch] text-sm text-muted-foreground">
           The three panels above are illustrations of the design, drawn to explain the idea.
-          Endpoint Forms is pre-launch, so every number in them is invented &mdash; none of
-          it is a measured result and none of it is a screenshot.
+          Every number in them is invented &mdash; none of it is a measured result and none
+          of it is a screenshot.
         </p>
       </Container>
     </section>

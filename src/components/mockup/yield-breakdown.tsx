@@ -80,7 +80,7 @@ export function YieldBreakdown() {
     <MockupFrame
       title="Yield by traffic source"
       meta="Demo request form · 402 submissions"
-      caption="Illustration of the Yield report. Endpoint Forms is pre-launch — every figure here is invented to show what the two numbers look like side by side, and none of it was measured."
+      caption="Illustration of the Yield report. Illustrative — every figure here is invented to show what the two numbers look like side by side, and none of it was measured."
     >
       <MockupTable
         caption="Illustrative Yield report by traffic source, showing submissions, completion rate, Yield rate, Yield value per 100 submissions, and how many submissions in each row have a verdict. Invented data."
