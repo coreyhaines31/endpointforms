@@ -3,9 +3,9 @@ import { TextLink } from "@/components/text-link";
 
 const facts = [
   { label: "License", value: "AGPL-3.0" },
-  { label: "Self-host", value: "One command" },
+  { label: "Self-host", value: "One setup script" },
   { label: "Your data", value: "Exportable, always" },
-  { label: "Status", value: "Not shipped yet" },
+  { label: "Status", value: "Live" },
 ];
 
 export function OpenSource() {
@@ -15,7 +15,7 @@ export function OpenSource() {
         <div>
           <p className="font-mono text-label uppercase text-muted-foreground">Open source</p>
           <h2 className="mt-5 max-w-[22ch] text-h2 sm:text-display">
-            The core is AGPL. Self-hosting is one command.
+            The core is AGPL. Self-hosting is one script.
           </h2>
           <p className="mt-6 max-w-[58ch] text-lead text-muted-foreground">
             You can{" "}
@@ -34,7 +34,8 @@ export function OpenSource() {
             deploy &mdash; &ldquo;deploying them is much harder than signing up for their
             managed version&rdquo; is the consensus in our research. That specific gap is the
             one we intend to beat Formbricks and OpnForm on. Most people should still use the
-            hosted version, which is what pays for the open one.
+            hosted version &mdash; free while we&rsquo;re early, and what will pay for the open
+            one.
           </p>
           <p className="mt-5 text-base">
             <TextLink href="/open-source" className="text-foreground">
