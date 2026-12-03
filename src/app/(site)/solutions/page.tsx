@@ -71,7 +71,7 @@ export default function SolutionsPage() {
         }
         meta={
           <p className="max-w-[62ch] border-l border-border-control pl-4 text-sm text-muted-foreground">
-            Endpoint Forms is pre-launch. These pages describe the job, not a customer.
+            Endpoint Forms is newly launched. These pages describe the job, not a customer.
           </p>
         }
       />

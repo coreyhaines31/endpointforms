@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Container } from "@/components/container";
 import { PageHeader } from "@/components/page-header";
 import { TextLink } from "@/components/text-link";
-import { WaitlistForm } from "@/components/waitlist-form";
+import { SignupCta } from "@/components/signup-cta";
 import {
   FrictionCell,
   RatingCell,
@@ -266,10 +266,9 @@ export default function SpamHubPage() {
           <p className="mt-4 text-base text-foreground">
             An open-source form builder where every submission is stamped with
             where it came from and carries what your CRM said happened to it.
-            It isn’t shipped. Leave an email and I’ll write once, when there’s
-            something to look at.
+            It’s live, and free while we’re early.
           </p>
-          <WaitlistForm className="mt-6" />
+          <SignupCta className="mt-6" />
         </aside>
       </Container>
     </main>

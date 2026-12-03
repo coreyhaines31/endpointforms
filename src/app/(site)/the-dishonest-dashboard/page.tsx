@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Container } from "@/components/container";
 import { PageHeader } from "@/components/page-header";
 import { TextLink } from "@/components/text-link";
-import { WaitlistForm } from "@/components/waitlist-form";
+import { SignupCta } from "@/components/signup-cta";
 import { ARGUMENT_PATH, GITHUB_URL } from "@/lib/site";
 
 const title = "The dishonest dashboard";
@@ -81,7 +81,7 @@ export default function ArgumentPage() {
               Corey Haines · San Diego · Aug 2026
             </p>
             <p className="text-sm text-muted-foreground">
-              Endpoint Forms is pre-launch and built in the open.{" "}
+              Endpoint Forms is live and built in the open.{" "}
               <TextLink href="/about">Who is writing this</TextLink>.
             </p>
           </div>
@@ -275,13 +275,11 @@ export default function ArgumentPage() {
                 Two premises to go
               </p>
               <p className="mt-4 text-base text-foreground">
-                I am building the form builder this argument implies: every
-                submission stamped with where it came from, and every submission
-                carrying what your CRM said happened to it. It isn’t shipped.
-                Leave an email and I’ll write once, when there’s something to
-                look at.
+                I built the form builder this argument implies: every submission
+                stamped with where it came from, and every submission carrying
+                what happened to it next. It’s live, and free while we’re early.
               </p>
-              <WaitlistForm className="mt-6" />
+              <SignupCta className="mt-6" />
             </aside>
 
             <Premise
@@ -605,18 +603,18 @@ export default function ArgumentPage() {
                 on that instead of on completion rate.
               </p>
               <p className="mt-5 text-base text-foreground">
-                It is not shipped. The core is AGPL-3.0 and you can{" "}
+                It is live. The core is AGPL-3.0, so you can{" "}
                 <TextLink href={GITHUB_URL} external>
                   read the code
                 </TextLink>{" "}
-                as it gets written, or read{" "}
+                or run it yourself, or read{" "}
                 <TextLink href="/open-source">
                   what open source means here
                 </TextLink>
                 . If your forms are working and nobody is asking hard questions
                 about the leads, use Tally. It’s free and it’s good.
               </p>
-              <WaitlistForm className="mt-9" note="Waitlist" />
+              <SignupCta className="mt-9" />
             </div>
           </div>
         </div>

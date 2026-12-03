@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { Container } from "@/components/container";
 import { PageHeader } from "@/components/page-header";
 import { TextLink } from "@/components/text-link";
-import { WaitlistForm } from "@/components/waitlist-form";
+import { SignupCta } from "@/components/signup-cta";
 import { ARGUMENT_PATH } from "@/lib/site";
 import { FEATURES } from "@/app/(site)/features/_content";
 
 const title = "Features";
 const description =
-  "Endpoint Forms is an open-source form builder for marketers: forms built to convert on paid traffic, data that goes where you need it, and five capabilities no other form builder has. Pre-launch — nothing here is running yet.";
+  "Endpoint Forms is an open-source form builder for marketers: forms built to convert on paid traffic, data that goes where you need it, and five capabilities no other form builder has. Live, hosted or self-hosted.";
 
 export const metadata: Metadata = {
   title: `${title} — Endpoint Forms`,
@@ -64,9 +64,9 @@ export default function FeaturesPage() {
         }
         meta={
           <p className="max-w-[62ch] border-l border-border-control pl-4 text-sm text-muted-foreground">
-            Endpoint Forms is pre-launch. Everything on these pages is specified and
-            demonstrable, and none of it is running in an account you can sign up for. Each
-            page says where that particular capability stands.
+            Endpoint Forms is live, hosted or self-hosted. Each page says where that particular
+            capability stands &mdash; including what it still cannot do, and which integrations
+            are not built yet.
           </p>
         }
       />
@@ -130,17 +130,17 @@ export default function FeaturesPage() {
       <Container className="mt-[clamp(3.5rem,7vw,5rem)]">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
           <div>
-            <p className="font-mono text-label uppercase text-muted-foreground">Waitlist</p>
+            <p className="font-mono text-label uppercase text-muted-foreground">Start</p>
             <h2 className="mt-5 max-w-[22ch] text-h3 sm:text-h2">
-              None of this is running yet.
+              Point one form at it.
             </h2>
             <p className="mt-5 max-w-[56ch] text-base text-muted-foreground">
-              One email, when there is something to look at. If you would rather read the
+              The one your paid traffic hits. If you would rather read the
               reasoning than the feature list, start with{" "}
               <TextLink href={ARGUMENT_PATH}>the argument</TextLink> &mdash; it includes the
               strongest objections to it.
             </p>
-            <WaitlistForm className="mt-8" />
+            <SignupCta className="mt-8" />
           </div>
 
           <aside className="self-start border border-border bg-card p-6">

@@ -3,7 +3,7 @@ import { Container } from "@/components/container";
 import { PageHeader } from "@/components/page-header";
 import { Prose } from "@/components/prose";
 import { TextLink } from "@/components/text-link";
-import { WaitlistForm } from "@/components/waitlist-form";
+import { SignupCta } from "@/components/signup-cta";
 import { ARGUMENT_PATH, GITHUB_ISSUES_URL, GITHUB_URL } from "@/lib/site";
 
 const title = "About";
@@ -150,11 +150,11 @@ export default function AboutPage() {
 
       <Container className="mt-[clamp(3.5rem,7vw,5rem)]">
         <div className="max-w-[68ch]">
-          <p className="font-mono text-label uppercase text-muted-foreground">Waitlist</p>
+          <p className="font-mono text-label uppercase text-muted-foreground">Start</p>
           <h2 className="mt-5 max-w-[22ch] text-h3 sm:text-h2">
-            One email, from me, when there’s something to look at.
+            It’s live. Point one form at it.
           </h2>
-          <WaitlistForm className="mt-8" />
+          <SignupCta className="mt-8" />
         </div>
       </Container>
     </main>
