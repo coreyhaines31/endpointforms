@@ -5,7 +5,7 @@ import { Pillars } from "@/components/sections/pillars";
 import { Proof } from "@/components/sections/proof";
 import { Provenance } from "@/components/sections/provenance";
 import { PullQuote } from "@/components/sections/pull-quote";
-import { WaitlistCta } from "@/components/sections/waitlist-cta";
+import { StartCta } from "@/components/sections/start-cta";
 
 // Title, description and OG come from the root layout. Only the self-referential
 // canonical is page-level (docs/05 §5, rule 7).
@@ -22,7 +22,7 @@ export default function Home() {
       <Provenance />
       <PullQuote />
       <OpenSource />
-      <WaitlistCta />
+      <StartCta />
     </main>
   );
 }

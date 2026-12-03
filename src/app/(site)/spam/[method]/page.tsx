@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { TextLink } from "@/components/text-link";
 import { Blocks } from "@/components/content-blocks";
 import { MethodScorecard } from "@/components/spam-scorecard";
-import { WaitlistForm } from "@/components/waitlist-form";
+import { SignupCta } from "@/components/signup-cta";
 import { getTerm, glossaryPath } from "@/lib/glossary";
 import {
   SPAM_HUB_PATH,
@@ -213,11 +213,11 @@ export default async function SpamMethodPage({ params }: PageProps) {
                 the submissions you <em>accepted</em> turned out to be — whether
                 they were called, whether they were real, whether they closed.
                 You can win the entire defensive war and still be unable to say
-                which of your forms made money. That gap is what we are building
-                for, and it is argued in full in{" "}
+                which of your forms made money. That gap is what Endpoint Forms is
+                built for, and it is argued in full in{" "}
                 <TextLink href={ARGUMENT_PATH}>the dishonest dashboard</TextLink>.
               </p>
-              <WaitlistForm className="mt-6" />
+              <SignupCta className="mt-6" />
             </aside>
 
             <nav

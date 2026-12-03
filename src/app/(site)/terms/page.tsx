@@ -7,7 +7,7 @@ import { GITHUB_LICENSE_URL } from "@/lib/site";
 
 const title = "Terms";
 const description =
-  "The terms for endpointforms.com as it exists today: a pre-launch marketing site with a waitlist. No product, no account, no payment — and joining the waitlist is not a promise of access or a price.";
+  "The terms for Endpoint Forms: the website, and the hosted form builder at app.endpointforms.com. Free while we’re early, what you may not use it for, who owns your data, and the limits of what we owe you.";
 
 export const metadata: Metadata = {
   title: `${title} — Endpoint Forms`,
@@ -27,51 +27,74 @@ export default function TermsPage() {
   return (
     <main className="flex flex-1 flex-col pb-[clamp(4rem,9vw,7rem)]">
       <PageHeader
-        eyebrow="Legal · Last updated 2026-08-28"
+        eyebrow="Legal · Last updated 2026-12-03"
         title="Terms"
         lead={
           <>
-            These cover this website only. There is no product to buy, no account to open and
-            nothing to pay for yet, so most of what usually fills a terms page genuinely does
-            not apply and has been left out rather than pasted in.
+            These cover the website and the hosted version of Endpoint Forms. They are written
+            to be read, and where something usual has been left out it is because it does not
+            apply, not because it was forgotten.
           </>
         }
       />
 
       <Container className="mt-[clamp(3rem,6vw,4.5rem)]">
         <Prose>
-          <h2>What this site is</h2>
+          <h2>Who we are</h2>
           <p>
-            endpointforms.com is a marketing site for a form builder that has not shipped. It
-            is operated by Corey Haines. Using the site means these terms apply to you, which
-            is the usual arrangement and the only sentence in here that reads like a template.
+            Endpoint Forms is operated by Swipe Files LLC, a California company (“we”, “us”).
+            Using the website or creating an account means these terms apply to you. If you
+            use Endpoint Forms for a company, you are agreeing for that company.
           </p>
 
-          <h2>The waitlist</h2>
+          <h2>The hosted service</h2>
           <p>
-            Joining the waitlist means we will email you when there is something to see. It is
-            not a contract, a pre-order, or a reservation. It does not guarantee access, a
-            launch date, a price, a free tier, or that the product ever ships at all. If we
-            abandon this, we will email the list and say so.
+            The hosted version at app.endpointforms.com is <strong>free while we are
+            early</strong>. There are no paid plans yet. When there are, we will publish the
+            prices first and email account owners at least 30 days before anything you use
+            starts to cost money. Exports are never paywalled, on any plan, and we will not
+            delete your data because a plan changed.
           </p>
           <p>
-            When there is a product, it will have its own terms covering accounts, data
-            processing, uptime and payment. Those will be a separate document you agree to
-            separately. Nothing on this page commits you to them in advance.
+            You need an account to use it. Keep your password and API keys to yourself; you
+            are responsible for what happens under your account. You must be at least 16.
+          </p>
+          <p>
+            Some destinations are not built yet and are labelled that way in the app,
+            including HubSpot and Salesforce. We do not promise any feature, integration or
+            date that is not running in the product today.
+          </p>
+
+          <h2>Your data</h2>
+          <p>
+            Your forms and the submissions they collect belong to you. We process submissions
+            only to store them, show them to your workspace, and deliver them to the
+            destinations you configure. You can export them at any time and delete them at
+            any time. How that works, and who else is involved, is on the{" "}
+            <TextLink href="/privacy">privacy page</TextLink>.
+          </p>
+          <p>
+            You are responsible for having the right to collect what your forms collect, and
+            for telling the people who fill them in what you will do with it.
+          </p>
+
+          <h2>What you may not use it for</h2>
+          <p>
+            No spam, phishing or credential collection, no forms impersonating someone else,
+            nothing illegal, and no collecting payment card numbers, government ID numbers or
+            health records through a form. Do not use email destinations to send messages to
+            people who did not ask for them, and do not try to get around rate limits, reach
+            another workspace’s data, or load-test the hosted service. We may suspend a form
+            or an account that does any of this, and where we can we will tell you why.
           </p>
 
           <h2>What we say on this site</h2>
           <p>
             The statistics quoted here are third-party published figures and the quotes are
             verbatim from public forum threads, attributed to the handle that wrote them. The
-            product numbers in the homepage demo are illustrative — they show what the product
+            product numbers in the illustrations are invented to show what the product
             reports, not a result any customer got, and they are labelled that way where they
-            appear.
-          </p>
-          <p>
-            Nothing on this site is legal, financial or marketing advice, and none of it is a
-            performance guarantee. If you find a factual error, tell us and we will correct it
-            in public.
+            appear. Nothing here is legal, financial or marketing advice.
           </p>
 
           <h2>The software is licensed separately</h2>
@@ -82,39 +105,35 @@ export default function TermsPage() {
               that license
             </TextLink>{" "}
             and nothing on this page adds to or subtracts from them. These terms cover the
-            website; the license covers the software.
-          </p>
-          <p>
-            The site’s written content, the Endpoint Forms name, and the logo are ours. Quote
-            the writing, argue with it, and link to it freely — that is the point of publishing
-            it. Please don’t republish it wholesale as your own or use the name and mark in a
-            way that suggests we endorse something we don’t.
+            website and the hosted service; the license covers the software. The Endpoint
+            Forms name and logo are ours.
           </p>
 
-          <h2>Using the form reasonably</h2>
+          <h2>Ending it</h2>
           <p>
-            Submit your own email address, not someone else’s. Don’t automate the form, script
-            it, load-test it, or use it to send anything to anyone. We drop submissions that
-            look automated without telling the sender, which is the polite version of a spam
-            filter and is exactly what we would want a form to do.
+            You can stop using Endpoint Forms whenever you like, and ask us to delete your
+            workspace and account. We
+            may end the hosted service with at least 30 days’ notice by email, and you will be
+            able to export everything before it goes.
           </p>
 
           <h2>No warranty, and the limit of what we owe you</h2>
           <p>
-            This site is provided as-is. We do not promise it will be available, accurate or
-            uninterrupted, and we may change or take down any part of it at any time,
-            including this waitlist. To the extent the law allows, we are not liable for
-            indirect or consequential losses arising from your use of the site. Since nothing
-            here is sold, our total liability for anything connected to this site is capped at
-            zero dollars — which is what you have paid — and none of this limits liability
-            that cannot legally be limited.
+            The website and the hosted service are provided as-is. We work to keep them up and
+            your submissions safe, but we do not promise either will be uninterrupted or
+            error-free. To the extent the law allows, we are not liable for indirect or
+            consequential losses, and our total liability for anything connected to Endpoint
+            Forms is capped at the amount you paid us in the twelve months before the claim
+            &mdash; which, while it is free, is zero. None of this limits liability that cannot
+            legally be limited.
           </p>
 
           <h2>Changes, and which law applies</h2>
           <p>
-            When these terms change we will update the date at the top. They are governed by
-            the laws of the State of California, and any dispute belongs in the state or
-            federal courts in San Diego County, California.
+            When these terms change we will update the date at the top, and for a change that
+            matters we will email account owners first. They are governed by the laws of the
+            State of California, and any dispute belongs in the state or federal courts in San
+            Diego County, California.
           </p>
         </Prose>
       </Container>

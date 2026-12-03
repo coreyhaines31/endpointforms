@@ -20,7 +20,7 @@ const columns: { heading: string; links: FooterLink[] }[] = [
       { href: "/solutions/agencies", label: "For agencies" },
       { href: "/solutions/in-house-ppc", label: "For in-house PPC" },
       { href: "/open-source", label: "Open source" },
-      { href: "/#waitlist", label: "Join the waitlist" },
+      { href: "/signup", label: "Start free" },
       { href: "/login", label: "Sign in" },
     ],
   },

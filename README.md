@@ -34,13 +34,14 @@ Plenty of good marketers already pipe outcomes back to their ad platform. That l
 
 ## Status
 
-**Pre-launch, but built.** Not announced yet — the product itself is running.
+**Live.** The hosted version is at [app.endpointforms.com](https://app.endpointforms.com/signup) and is **free while we're early** — no paid plans yet, no card, no submission caps. Pricing is tracked in [#47](https://github.com/coreyhaines31/endpointforms/issues/47).
 
 The submission endpoint, the agent-callable surface, the form builder, conditional logic,
 outcome tracking, Yield, split tests scored on outcomes, spam defenses, destinations with
-signed delivery and retries, and one-command self-host are all shipped and tested. What is
-not done is the commercial side: there is no billing. Email delivery needs a PostShiba key;
-without one, an email destination says so rather than failing quietly.
+signed delivery and retries (webhook, email, Slack, Google Sheets), and self-hosting with one
+setup script are all shipped and tested. HubSpot and Salesforce destinations are **not built
+yet**. When self-hosting, email delivery needs a PostShiba key and Google Sheets needs an
+OAuth client; without them, those destinations say so rather than failing quietly.
 
 Positioning and brand are settled and live in [`docs/`](docs/), along with the decisions
 behind each feature and — deliberately — what each one still cannot do.
@@ -52,11 +53,10 @@ Needs **Node 22+** and **Docker**. Nothing else.
 ```bash
 git clone https://github.com/coreyhaines31/endpointforms.git
 cd endpointforms
-bash scripts/setup.sh
-npm run dev
+bash scripts/setup.sh --dev
 ```
 
-Then open <http://localhost:3000> and sign up at `/signup`.
+That leaves the server running. Open <http://localhost:3000> and sign up at `/signup`. (Without `--dev`, setup stops when it is done and you start the server with `npm run dev`.)
 
 `scripts/setup.sh` installs dependencies, generates the four secrets, starts Postgres, applies the migrations, seeds a sample workspace, and verifies that the database role the app connects as **cannot bypass row-level security** — which is the one mistake that switches off tenant isolation while every test still passes.
 
@@ -137,7 +137,7 @@ curl https://app.endpointforms.com/api/v1/endpoints -H "Authorization: Bearer $K
 
 Endpoint Forms is licensed under the [GNU AGPL v3](./LICENSE).
 
-The core is, and will remain, open source and self-hostable. A managed hosted version will be offered for teams who would rather not run it themselves. The agent-facing capture spec in particular is meant to be copied — a standard is only useful if other people implement it.
+The core is, and will remain, open source and self-hostable. The hosted version at [app.endpointforms.com](https://app.endpointforms.com/signup) is for teams who would rather not run it themselves. The agent-facing capture spec in particular is meant to be copied — a standard is only useful if other people implement it.
 
 ## Tech stack
 

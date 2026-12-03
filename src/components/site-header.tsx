@@ -59,10 +59,10 @@ export function SiteHeader() {
           <ThemeToggle />
           <GithubLink compact />
           <Link
-            href="/#waitlist"
+            href="/signup"
             className="inline-flex h-9 shrink-0 items-center rounded-md border border-border-control px-3 text-sm font-medium text-foreground transition-colors hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            Join the waitlist
+            Start free
           </Link>
         </div>
       </Container>

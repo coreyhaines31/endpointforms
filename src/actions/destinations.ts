@@ -33,6 +33,7 @@ import {
   sealPendingConnection,
 } from "@/lib/destinations/google";
 import { getEndpointByPublicId } from "@/lib/workspaces/endpoints";
+import { listMembers } from "@/lib/workspaces/queries";
 
 /**
  * Destination mutations (#41, #42).
@@ -68,6 +69,33 @@ const MESSAGES = {
   endpointGone: "That endpoint is no longer here.",
   unknownKind: "That kind of destination isn’t available yet.",
 } as const;
+
+/**
+ * Email notifications go only to people in the workspace.
+ *
+ * With open sign-ups, an email destination that accepts any address turns our
+ * verified sending domain into a relay: sign up, add ten strangers, post
+ * whatever you like at the endpoint. Limiting recipients to members means the
+ * only inboxes a workspace can reach are ones that joined it.
+ */
+async function nonMemberRecipients(workspaceId: string, config: unknown): Promise<string[]> {
+  const to = (config as { to?: unknown }).to;
+  if (!Array.isArray(to)) return [];
+  const members = new Set(
+    (await listMembers(workspaceId)).map((member) => member.email.trim().toLowerCase()),
+  );
+  return to.filter(
+    (address): address is string =>
+      typeof address === "string" && !members.has(address.trim().toLowerCase()),
+  );
+}
+
+function nonMemberMessage(addresses: string[]): string {
+  const list = addresses.join(", ");
+  return addresses.length === 1
+    ? `${list} isn’t a member of this workspace. Email notifications only go to members — invite them first, then add the address.`
+    : `${list} aren’t members of this workspace. Email notifications only go to members — invite them first, then add the addresses.`;
+}
 
 function field(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -118,6 +146,11 @@ export async function createDestinationAction(
 
   const built = buildConfig(access.workspace.id, kind as DestinationKind, configInput(formData));
   if (!built.ok) return formError(built.message);
+
+  if (kind === "email") {
+    const outsiders = await nonMemberRecipients(access.workspace.id, built.config);
+    if (outsiders.length > 0) return formError(nonMemberMessage(outsiders));
+  }
 
   const created = await createDestination(access.workspace.id, endpointPublicId, {
     kind: kind as DestinationKind,
@@ -292,6 +325,11 @@ export async function updateDestinationAction(
   const previous = await rawConfig(access.workspace.id, destinationId);
   const built = buildConfig(access.workspace.id, existing.kind, configInput(formData), previous);
   if (!built.ok) return formError(built.message);
+
+  if (existing.kind === "email") {
+    const outsiders = await nonMemberRecipients(access.workspace.id, built.config);
+    if (outsiders.length > 0) return formError(nonMemberMessage(outsiders));
+  }
 
   const updated = await updateDestination(access.workspace.id, destinationId, {
     name: name.data,

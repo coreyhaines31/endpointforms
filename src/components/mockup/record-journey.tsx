@@ -44,7 +44,7 @@ export function RecordJourney() {
     <MockupFrame
       title="Submission record"
       meta="sub_8f21"
-      caption="Illustration of a single submission record, drawn to show the shape of the thing. Endpoint Forms is pre-launch: the identifier, the dates and the amount are invented, not a customer result."
+      caption="Illustration of a single submission record, drawn to show the shape of the thing. Illustrative: the identifier, the dates and the amount are invented, not a customer result."
     >
       <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((item) => (

@@ -305,7 +305,7 @@ function KindFields({
           placeholder="sales@yourcompany.com, ops@yourcompany.com"
           defaultValue={config?.to.join(", ") ?? ""}
           required
-          hint="One or more addresses, separated by commas. The Origin stamp goes in the subject line, and replies go to the person who submitted."
+          hint="One or more addresses, separated by commas. Each one has to belong to a member of this workspace. The Origin stamp goes in the subject line, and replies go to the person who submitted."
         />
         <Field
           label="Subject"
