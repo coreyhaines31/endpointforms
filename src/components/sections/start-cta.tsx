@@ -1,23 +1,22 @@
 import { Container } from "@/components/container";
 import { TextLink } from "@/components/text-link";
 import { ARGUMENT_PATH } from "@/lib/site";
-import { WaitlistForm } from "@/components/waitlist-form";
+import { SignupCta } from "@/components/signup-cta";
 
-export function WaitlistCta() {
+export function StartCta() {
   return (
-    <section id="waitlist" className="scroll-mt-20 py-[clamp(4rem,9vw,7rem)]">
+    <section id="start" className="scroll-mt-20 py-[clamp(4rem,9vw,7rem)]">
       <Container className="grid grid-cols-1 gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
         <div>
-          <p className="font-mono text-label uppercase text-muted-foreground">Waitlist</p>
+          <p className="font-mono text-label uppercase text-muted-foreground">Start</p>
           <h2 className="mt-5 max-w-[20ch] text-h2 sm:text-display">
             Find out what your last 100 submissions were actually worth.
           </h2>
           <p className="mt-6 max-w-[56ch] text-lead text-muted-foreground">
-            Endpoint Forms is pre-launch. Leave your email and we&rsquo;ll write once, when
-            there&rsquo;s something to look at. Point one form at us &mdash; the one your paid
-            traffic hits.
+            Endpoint Forms is live. Create an account, build a form, and point it at the
+            traffic you pay for &mdash; then mark what the leads turned out to be worth.
           </p>
-          <WaitlistForm className="mt-9" />
+          <SignupCta className="mt-9" />
           <p className="mt-6 max-w-[56ch] text-sm text-muted-foreground">
             Not convinced yet? Read{" "}
             <TextLink href={ARGUMENT_PATH}>
