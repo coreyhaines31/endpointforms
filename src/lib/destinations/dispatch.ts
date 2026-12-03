@@ -475,8 +475,15 @@ function runAfterResponse(task: () => Promise<void>): void {
   inFlight.add(tracked);
   void tracked.finally(() => inFlight.delete(tracked));
 
-  const run = () => {
-    void task()
+  // Returns the promise, and that is load-bearing: `after()` keeps a
+  // serverless function alive only for a promise its callback hands back. A
+  // callback that starts the work and returns nothing lets the platform freeze
+  // the function as soon as the response is sent — the request to the
+  // destination goes out, its answer is never read, and the timeout fires on
+  // the next thaw. That logged delivered email as "could not be reached" and
+  // queued a retry that sent it twice (#156).
+  const run = (): Promise<void> =>
+    task()
       .catch((error) => {
         // The last line of defence. Nothing above this should throw, but if it
         // does, it must not become an unhandled rejection that takes down the
@@ -484,7 +491,6 @@ function runAfterResponse(task: () => Promise<void>): void {
         console.error("[destinations] delivery failed", error);
       })
       .finally(settle);
-  };
 
   import("next/server")
     .then(({ after }) => {
@@ -494,10 +500,10 @@ function runAfterResponse(task: () => Promise<void>): void {
         // `after()` throws outside a request scope. The import succeeded, so
         // this is caught here rather than by the `.catch` below — letting it
         // fall through would run the task twice and deliver the lead twice.
-        run();
+        void run();
       }
     })
-    .catch(() => run());
+    .catch(() => void run());
 }
 
 /**
