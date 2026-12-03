@@ -45,6 +45,9 @@ export function formSuccess(message: string): FormState {
   return { status: "success", message };
 }
 
+/** A placeholder origin for `safeNextPath` to resolve against. Never fetched. */
+const NEXT_PATH_BASE = "https://app.invalid";
+
 /**
  * Where to send someone after signing in.
  *
@@ -53,10 +56,34 @@ export function formSuccess(message: string): FormState {
  * the most credible place in the product from which to bounce someone at a
  * phishing page. `//evil.example` is a protocol-relative URL, which is why the
  * second character is checked too.
+ *
+ * The prefix checks alone are not enough. The URL parser strips tabs and
+ * newlines and reads a backslash as a slash, so `/\t/evil.example` passes a
+ * string check and still resolves to `https://evil.example/`. So control
+ * characters and backslashes are refused, raw or percent-encoded, and the
+ * value is then parsed against a placeholder origin and kept only if it stays
+ * on that origin with a path that is not itself protocol-relative (#154).
  */
 export function safeNextPath(value: unknown, fallback = "/app"): string {
   const next = typeof value === "string" ? value : "";
   if (!next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) {
+    return fallback;
+  }
+
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(next);
+  } catch {
+    return fallback;
+  }
+  for (const candidate of [next, decoded]) {
+    if (/[\u0000-\u001F\u007F\\]/.test(candidate) || candidate.startsWith("//")) return fallback;
+  }
+
+  try {
+    const parsed = new URL(next, NEXT_PATH_BASE);
+    if (parsed.origin !== NEXT_PATH_BASE || parsed.pathname.startsWith("//")) return fallback;
+  } catch {
     return fallback;
   }
   return next;
