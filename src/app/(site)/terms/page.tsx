@@ -111,7 +111,8 @@ export default function TermsPage() {
 
           <h2>Ending it</h2>
           <p>
-            You can stop using Endpoint Forms and delete your workspace whenever you like. We
+            You can stop using Endpoint Forms whenever you like, and ask us to delete your
+            workspace and account. We
             may end the hosted service with at least 30 days’ notice by email, and you will be
             able to export everything before it goes.
           </p>
