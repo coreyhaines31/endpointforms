@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Container } from "@/components/container";
 import { PageHeader } from "@/components/page-header";
 import { TextLink } from "@/components/text-link";
-import { WaitlistForm } from "@/components/waitlist-form";
+import { SignupCta } from "@/components/signup-cta";
 import { ARGUMENT_PATH } from "@/lib/site";
 import type { Feature } from "@/app/(site)/features/_content";
 
@@ -170,16 +170,16 @@ export function FeatureDetail({ feature, mockup }: FeatureDetailProps) {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
           <div>
             <p className="font-mono text-label uppercase text-muted-foreground">
-              Waitlist
+              Start
             </p>
             <h2 className="mt-5 max-w-[22ch] text-h3 sm:text-h2">
-              Nothing on this page is running yet.
+              Try {feature.name} on a real form.
             </h2>
             <p className="mt-5 max-w-[56ch] text-base text-muted-foreground">
-              Endpoint Forms is pre-launch. Leave your email and we&rsquo;ll write once, when
-              there&rsquo;s something to look at &mdash; not a drip sequence about {feature.name}.
+              Create an account, build a form and send it the traffic you pay for. The status
+              above says exactly what {feature.name} does today.
             </p>
-            <WaitlistForm className="mt-8" />
+            <SignupCta className="mt-8" />
           </div>
 
           <aside className="self-start border border-border bg-card p-6">

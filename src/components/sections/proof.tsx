@@ -180,8 +180,8 @@ export function Proof() {
         </div>
 
         <p className="mt-5 max-w-[68ch] text-sm text-muted-foreground">
-          Illustrative. Endpoint Forms is pre-launch, so these are the numbers the product
-          reports &mdash; not a customer result. We&rsquo;ll swap them for a real split test
+          Illustrative. These are the numbers the product reports, with invented values
+          &mdash; not a customer result. We&rsquo;ll swap them for a real split test
           with real verdicts behind it the day we have one.
         </p>
       </Container>

@@ -1,6 +1,6 @@
 import { Container } from "@/components/container";
 import { RecordJourney } from "@/components/mockup/record-journey";
-import { WaitlistForm } from "@/components/waitlist-form";
+import { SignupCta } from "@/components/signup-cta";
 
 const figures = [
   {
@@ -25,7 +25,7 @@ export function Hero() {
     <section className="pt-[clamp(3.5rem,9vw,7rem)] pb-[clamp(3rem,6vw,4.5rem)]">
       <Container>
         <p className="font-mono text-label uppercase text-muted-foreground">
-          Form builder · Pre-launch
+          Form builder · Open source
         </p>
 
         <h1 className="mt-6 max-w-[19ch] text-display sm:text-display-xl lg:max-w-[22ch]">
@@ -38,7 +38,7 @@ export function Hero() {
           and it tells you when a sync breaks instead of failing quietly.
         </p>
 
-        <WaitlistForm className="mt-10" note="Waitlist" />
+        <SignupCta className="mt-10" />
       </Container>
 
       <Container className="mt-[clamp(3rem,6vw,4.5rem)]">

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Container } from "@/components/container";
 import { PageHeader } from "@/components/page-header";
 import { TextLink } from "@/components/text-link";
-import { WaitlistForm } from "@/components/waitlist-form";
+import { SignupCta } from "@/components/signup-cta";
 import { ARGUMENT_PATH } from "@/lib/site";
 import { TOOLS, TOOL_GROUPS, TOOLS_PATH, toolPath } from "@/lib/tools/registry";
 
@@ -167,9 +167,9 @@ export default function ToolsHubPage() {
             Endpoint Forms is an open-source form builder for marketers — built
             to convert, piping data wherever you need it, and carrying what each
             submission turned out to be worth back to the form that captured it.
-            Pre-launch, built in the open.
+            Live, and built in the open.
           </p>
-          <WaitlistForm className="mt-8" note="Waitlist" />
+          <SignupCta className="mt-8" />
         </div>
       </Container>
     </main>

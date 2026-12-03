@@ -68,7 +68,7 @@ export function VerdictLanes() {
     <MockupFrame
       title="Verdicts"
       meta="Demo request form · 90 submissions"
-      caption="Illustration of the four verdict states and how submissions distribute across them. Endpoint Forms is pre-launch — the counts and amounts are invented to show the shape of a real month, not measured from one."
+      caption="Illustration of the four verdict states and how submissions distribute across them. Illustrative — the counts and amounts are invented to show the shape of a real month, not measured from one."
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {lanes.map((lane) => (

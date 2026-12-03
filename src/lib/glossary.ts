@@ -1440,8 +1440,8 @@ export const GLOSSARY: GlossaryTerm[] = [
       },
       {
         kind: "note",
-        label: "Not shipped",
-        text: "Endpoint Forms is pre-launch. This page describes what we are building and how we intend it to work, not a feature you can currently switch on. If that changes and this page does not, the fault is ours.",
+        label: "Status",
+        text: "Live in Endpoint Forms, hosted and self-hosted. Agent is structural; Human is a judgement from request headers and can be forged, which is why the reasons are stored with the stamp.",
       },
     ],
     mistake: {
@@ -1507,8 +1507,8 @@ export const GLOSSARY: GlossaryTerm[] = [
       },
       {
         kind: "note",
-        label: "Not shipped",
-        text: "Endpoint Forms is pre-launch. This describes the design, not a shipped feature.",
+        label: "Status",
+        text: "Live through the outcome API and by hand in the inbox. Native HubSpot and Salesforce syncs are not built yet.",
       },
     ],
     mistake: {
@@ -1585,8 +1585,8 @@ export const GLOSSARY: GlossaryTerm[] = [
       },
       {
         kind: "note",
-        label: "Not shipped",
-        text: "Endpoint Forms is pre-launch. This is the design, not a report you can run today.",
+        label: "Status",
+        text: "Live in every Endpoint Forms workspace. It needs verdicts to weigh: with none recorded, it has nothing to report and says so.",
       },
     ],
     mistake: {
@@ -1656,8 +1656,8 @@ export const GLOSSARY: GlossaryTerm[] = [
       },
       {
         kind: "note",
-        label: "Not shipped, and one honest caveat",
-        text: "Endpoint Forms is pre-launch. There is also a real risk here worth stating: outcome-weighted tests need enough submissions *per verdict class* to be significant, which many forms will never have. On a form producing forty leads a month, this is a directional read, not statistics — and we would rather say that now than sell it as certainty.",
+        label: "Live, with one honest caveat",
+        text: "Hindsight split tests are live in Endpoint Forms. There is also a real risk here worth stating: outcome-weighted tests need enough submissions *per verdict class* to be significant, which many forms will never have. On a form producing forty leads a month, this is a directional read, not statistics — and we would rather say that now than sell it as certainty.",
       },
     ],
     mistake: {
@@ -1717,8 +1717,8 @@ export const GLOSSARY: GlossaryTerm[] = [
       },
       {
         kind: "note",
-        label: "Not shipped",
-        text: "Endpoint Forms is pre-launch. This describes the intended architecture, not something you can call today.",
+        label: "Status",
+        text: "Live: every published Endpoint Form serves its manifest. Agent traffic to forms is still small, and we do not pretend otherwise.",
       },
     ],
     mistake: {

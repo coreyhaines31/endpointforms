@@ -9,9 +9,9 @@ export default {
       model: gateway(process.env.E2E_MODEL ?? 'openai/gpt-6-luna-fast'),
       system: 'You are a thorough QA agent. Verify every outcome.',
       context:
-        'Endpoint Forms is a form builder. The marketing site has a waitlist form ' +
-        '(a single work email field and a "Join the waitlist" button) in the hero ' +
-        'and again at the bottom of the homepage.',
+        'Endpoint Forms is a form builder. The marketing site sends visitors to ' +
+        'sign up with a "Start free" link in the header, the hero and again at the ' +
+        'bottom of the homepage.',
     },
   },
   targets: [{

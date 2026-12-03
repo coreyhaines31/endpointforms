@@ -25,19 +25,19 @@ import, and claiming it puts us against HubSpot/WhatConverts/CallRail. The uncla
 that those loops teach the ad platform and teach the *form* nothing. That's the only half we
 claim.
 
-## Current phase — MARKETING ONLY
+## Current phase — LAUNCHED
 
-**Do not build product features yet.** This repo is currently the marketing site and waitlist. Phase order:
+The product is live: hosted sign-ups are open at app.endpointforms.com (#156) and the
+marketing site says so. The hosted version is **free while we're early** — there is no
+billing, and no prices are published until #47 decides them. Do not invent prices.
 
-1. Repo + scaffold ✅
-2. Positioning, messaging, brand ✅ — see `docs/`
-3. Keyword research, site architecture, copy
-4. Marketing site + waitlist
-5. Product (separate phase, explicitly gated)
+Keep "not built yet" labels honest: HubSpot and Salesforce destinations are not built.
+Every "Start free" CTA goes to `/signup` through `SignupCta` (`src/components/signup-cta.tsx`);
+the waitlist form is no longer rendered on any page.
 
-Tracked as GitHub issues; `ROADMAP.md` mirrors them (`npm run roadmap` to resync).
-
-If asked to build a form builder feature, confirm the phase has changed first.
+Email destinations only send to members of the workspace (`src/actions/destinations.ts`), so
+open sign-ups cannot turn our sending domain into a relay. Do not loosen that without a
+recipient-confirmation flow.
 
 ## Delivering work for review
 

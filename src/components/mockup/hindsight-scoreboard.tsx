@@ -67,7 +67,7 @@ export function HindsightScoreboard() {
     <MockupFrame
       title="Hindsight split test"
       meta="Pricing page form · day 21"
-      caption="Illustration of a Hindsight split test in progress. Endpoint Forms is pre-launch — the two variants and every number attached to them are invented to show what the report looks like while it is still refusing to call a winner."
+      caption="Illustration of a Hindsight split test in progress. Illustrative — the two variants and every number attached to them are invented to show what the report looks like while it is still refusing to call a winner."
     >
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-sunken px-4 py-3 sm:px-5">
         <span className="font-mono text-label uppercase text-foreground">Not called yet</span>

@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { Container } from "@/components/container";
 import { PageHeader } from "@/components/page-header";
 import { TextLink } from "@/components/text-link";
-import { WaitlistForm } from "@/components/waitlist-form";
+import { SignupCta } from "@/components/signup-cta";
 import { ARGUMENT_PATH } from "@/lib/site";
 
 const title = "For agencies and freelancers";
 const description =
-  "You run the ads, build the form, present the dashboard — and then the client’s sales team tells you the leads are garbage. What Endpoint Forms changes for agencies running paid acquisition, and what it doesn’t. Pre-launch.";
+  "You run the ads, build the form, present the dashboard — and then the client’s sales team tells you the leads are garbage. What Endpoint Forms changes for agencies running paid acquisition, and what it doesn’t.";
 
 export const metadata: Metadata = {
   title: `${title} — Endpoint Forms`,
@@ -90,8 +90,8 @@ export default function AgenciesPage() {
         }
         meta={
           <p className="max-w-[62ch] border-l border-border-control pl-4 text-sm text-muted-foreground">
-            Endpoint Forms is pre-launch. There is no account to open and no agency using this
-            today &mdash; this page describes what it is for, not what it has done.
+            Endpoint Forms is newly launched. There is no agency case study yet &mdash; this page
+            describes what it is for, not what it has done.
           </p>
         }
       />
@@ -232,10 +232,10 @@ export default function AgenciesPage() {
             <p className="mt-5 max-w-[56ch] text-base text-muted-foreground">
               Not a migration, and not every client. Point the highest-spend form at us, leave
               the rest of the stack alone, and see whether the composition of those submissions
-              tells you something the current dashboard can&rsquo;t. Endpoint Forms is
-              pre-launch &mdash; this is the waitlist, not a trial.
+              tells you something the current dashboard can&rsquo;t. It&rsquo;s free while
+              we&rsquo;re early.
             </p>
-            <WaitlistForm className="mt-8" />
+            <SignupCta className="mt-8" />
           </div>
 
           <aside className="self-start border border-border bg-card p-6">

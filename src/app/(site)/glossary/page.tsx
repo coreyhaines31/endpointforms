@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Container } from "@/components/container";
 import { PageHeader } from "@/components/page-header";
 import { TextLink } from "@/components/text-link";
-import { WaitlistForm } from "@/components/waitlist-form";
+import { SignupCta } from "@/components/signup-cta";
 import {
   GLOSSARY,
   GLOSSARY_GROUPS,
@@ -203,10 +203,10 @@ export default function GlossaryHubPage() {
           <p className="mt-4 text-base text-foreground">
             An open-source form builder for marketers: high-converting website
             forms that pipe data wherever you need it — and tell you what the
-            submissions turned out to be worth. It isn’t shipped. Leave an email
-            and I’ll write once, when there’s something to look at.
+            submissions turned out to be worth. It’s live, and free while we’re
+            early.
           </p>
-          <WaitlistForm className="mt-6" />
+          <SignupCta className="mt-6" />
         </aside>
       </Container>
     </main>

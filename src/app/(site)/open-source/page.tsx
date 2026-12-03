@@ -13,7 +13,7 @@ import {
 
 const title = "Open source";
 const description =
-  "The core of Endpoint Forms is AGPL-3.0. Exports are never paywalled, the issues are the roadmap, and self-hosting is one clone and one command — including the non-superuser check that keeps row-level security real.";
+  "The core of Endpoint Forms is AGPL-3.0. Exports are never paywalled, the issues are the roadmap, and self-hosting is a clone and one setup script — including the non-superuser check that keeps row-level security real.";
 
 export const metadata: Metadata = {
   title: `${title} — Endpoint Forms`,
@@ -48,8 +48,8 @@ const commitments = [
   },
   {
     label: "Self-host",
-    value: "One command — not yet",
-    detail: "The target. It does not work today and we won’t say otherwise.",
+    value: "One setup script",
+    detail: "Clone the repo, run scripts/setup.sh. Docker and Node 22 are the only prerequisites.",
   },
   {
     label: "Roadmap",
@@ -141,21 +141,20 @@ export default function OpenSourcePage() {
             more plainly: “I had to pull out my hair to get the api worker to work!”
           </p>
           <p>
-            One-command self-host is the single thing we think we can beat Formbricks and
-            OpnForm on, and it is the reason this page exists at all. It ships now:
+            Easy self-hosting is the single thing we think we can beat Formbricks and OpnForm
+            on, and it is the reason this page exists at all. After cloning, it is one script:
           </p>
           <pre>
             <code>
               git clone https://github.com/coreyhaines31/endpointforms.git{"\n"}cd
-              endpointforms{"\n"}bash scripts/setup.sh
+              endpointforms{"\n"}bash scripts/setup.sh --dev
             </code>
           </pre>
           <p>
             That installs dependencies, generates every secret, starts Postgres, applies the
-            migrations, and seeds a workspace with realistic data. Then{" "}
-            <code>npm run dev</code>. You need Docker and Node 22 already installed, and it is
-            two commands rather than one because a setup script that leaves a server running in
-            the foreground is not a setup script. That is the honest count.
+            migrations, seeds a workspace with realistic data, and with <code>--dev</code> starts
+            the server. Leave the flag off and run <code>npm run dev</code> yourself when you
+            want it. You need Docker and Node 22 already installed.
           </p>
           <p>
             It refuses to continue unless the database role it will use is a genuine
@@ -170,7 +169,8 @@ export default function OpenSourcePage() {
           </p>
           <p>
             And the part most open-source companies leave out: most people should use the
-            hosted version. It is what pays for the open one. Self-hosting is there so that
+            hosted version. It is free while we are early, and it is what will pay for the open
+            one. Self-hosting is there so that
             leaving is always possible, not because we think you should spend your Saturday on
             it.
           </p>
@@ -193,11 +193,10 @@ export default function OpenSourcePage() {
       <Container className="mt-[clamp(3.5rem,7vw,5rem)]">
         <div className="max-w-[68ch] border border-border bg-card p-6 sm:p-8">
           <p className="font-mono text-label uppercase text-muted-foreground">
-            Before there is anything to run
+            If it is useful to you
           </p>
           <p className="mt-4 text-base text-foreground">
-            A star is the only useful thing you can do with a pre-launch repo, and it is how
-            the next person decides whether this is real.
+            A star is how the next person decides whether this is real.
           </p>
           <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
             <a
@@ -211,8 +210,8 @@ export default function OpenSourcePage() {
               <span className="sr-only">on GitHub (opens in a new tab)</span>
             </a>
             <p className="text-sm text-muted-foreground">
-              Or <TextLink href="/#waitlist">join the waitlist</TextLink> — one email, when
-              there’s something to look at.
+              Or <TextLink href="/signup">use the hosted version</TextLink> — free while
+              we’re early.
             </p>
           </div>
         </div>
