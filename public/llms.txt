@@ -2,6 +2,8 @@
 
 > An open-source form builder for website forms. Every submission is stamped with how it arrived (Human, Agent or Unverified) and can carry its downstream outcome (won, lost or disqualified, plus a value), so a form is judged by what its leads turned out to be worth.
 
+The hosted version is live and free while we're early: people sign up at https://app.endpointforms.com/signup. It is also self-hostable (AGPL-3.0). Destinations: webhook, email, Slack and Google Sheets. HubSpot and Salesforce are not built yet.
+
 Agents can do everything below without a browser. Every surface uses the same workspace API key (`efv2.<id>.<secret>`, sent as `Authorization: Bearer <key>`), and a key reads and writes only its own workspace.
 
 ## Get a key
