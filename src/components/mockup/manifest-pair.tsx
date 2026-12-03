@@ -43,7 +43,7 @@ export function ManifestPair() {
     <MockupFrame
       title="One definition · two surfaces"
       meta="Demo request form"
-      caption="Illustration of the two surfaces a single form definition publishes. Endpoint Forms is pre-launch — the tool definition here is drawn to show the shape of the contract, not copied from a running form."
+      caption="Illustration of the two surfaces a single form definition publishes. Illustrative — the tool definition here is drawn to show the shape of the contract, not copied from a running form."
     >
       <div className="grid grid-cols-1 lg:grid-cols-2">
         <section className="min-w-0 border-b border-border p-5 lg:border-b-0 lg:border-r sm:p-6">

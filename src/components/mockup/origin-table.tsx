@@ -65,7 +65,7 @@ export function OriginTable() {
     <MockupFrame
       title="Submissions"
       meta="Demo request form"
-      caption="Illustration of the submissions table. Endpoint Forms is pre-launch — these rows are invented to show where the stamp sits and what it decides, not a record of anyone's traffic."
+      caption="Illustration of the submissions table. Illustrative — these rows are invented to show where the stamp sits and what it decides, not a record of anyone's traffic."
     >
       <MockupTable
         caption="Illustrative submissions, showing the time received, who or what submitted, which surface it came through, its Origin stamp, and where it was routed. Invented data."

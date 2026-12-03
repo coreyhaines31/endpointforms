@@ -53,11 +53,11 @@ export const FEATURES: Feature[] = [
     title: "Every submission arrives knowing where it came from.",
     lead: "Origin is a field on the submission, set by which surface it came through — not a spam score inferred from how the visitor moved their mouse. Human, Agent, or Unverified, recorded at the moment it lands, exportable, filterable, and auditable in the source.",
     description:
-      "Origin stamps every Endpoint Forms submission Human, Agent, or Unverified at the moment it arrives — a field on the record, not a spam score inferred from behaviour. Endpoint Forms is pre-launch.",
+      "Origin stamps every Endpoint Forms submission Human, Agent, or Unverified at the moment it arrives — a field on the record, not a spam score inferred from behaviour.",
     definition:
       "Origin is a stamp on every submission with three values — Human, Agent, or Unverified — set by which surface the submission came through.",
     status:
-      "Endpoint Forms is pre-launch. Origin is designed and specified; it is not running anywhere you can sign up for today.",
+      "Live. Every submission to a hosted or self-hosted form is stamped. Agent is structural; Human is a judgement from request headers and can be forged, which is why the reasons are stored with the stamp.",
     how: [
       {
         step: "01",
@@ -130,11 +130,11 @@ export const FEATURES: Feature[] = [
     title: "Your form publishes a front door for software.",
     lead: "Real agents shake hands. Bots pick the lock. Every Endpoint Form publishes a manifest — a tool definition an agent can call directly — so software acting for a real buyer has a way in that isn’t pretending to be a browser.",
     description:
-      "Manifest is the machine-callable tool surface every Endpoint Form publishes, so an agent acting for a real buyer can submit cleanly instead of driving your page. Endpoint Forms is pre-launch.",
+      "Manifest is the machine-callable tool surface every Endpoint Form publishes, so an agent acting for a real buyer can submit cleanly instead of driving your page.",
     definition:
       "Manifest is the machine-callable surface a form publishes alongside its human page — one tool definition, generated from the same form, that an agent can call directly.",
     status:
-      "Endpoint Forms is pre-launch, and this is the capability furthest from having a real user. It is a specification and a demo, not a shipped surface.",
+      "Live: every published form serves its manifest. It is also the capability furthest from having a real user — agent traffic to forms is small today, and we say so below.",
     how: [
       {
         step: "01",
@@ -207,11 +207,11 @@ export const FEATURES: Feature[] = [
     title: "The form finds out what happened to the lead.",
     lead: "Verdict is the outcome your CRM sends back — Won, Lost, Disqualified, or Awaiting verdict, with a value — written onto the original submission. It is the difference between a form that reports and a form that learns.",
     description:
-      "Verdict syncs the downstream outcome — won, lost, disqualified, and a value — back onto the original form submission, from a CRM or a one-line webhook. Endpoint Forms is pre-launch.",
+      "Verdict syncs the downstream outcome — won, lost, disqualified, and a value — back onto the original form submission, from a CRM or a one-line webhook.",
     definition:
       "Verdict is the outcome signal written back onto a submission after the fact: Won, Lost, Disqualified, or Awaiting verdict, plus a value.",
     status:
-      "Endpoint Forms is pre-launch. Verdict is specified, and the integrations that would carry it are not built. There is no CRM you can connect today.",
+      "Live through the outcome API: one authenticated POST per lead, from a CRM workflow, Zapier or a script, or marked by hand in the inbox. The native HubSpot and Salesforce syncs are not built yet.",
     how: [
       {
         step: "01",
@@ -284,11 +284,11 @@ export const FEATURES: Feature[] = [
     title: "Two numbers you can show sales without flinching.",
     lead: "Yield rate is the share of submissions that reached a good verdict. Yield value is revenue per 100 submissions. Both sit next to completion rate rather than replacing it, because the gap between them is the finding.",
     description:
-      "Yield rate and Yield value report submissions by what they turned out to be worth — quality-adjusted conversion rate and revenue per 100 submissions, sliceable by variant, question, field and traffic source. Endpoint Forms is pre-launch.",
+      "Yield rate and Yield value report submissions by what they turned out to be worth — quality-adjusted conversion rate and revenue per 100 submissions, sliceable by variant, question, field and traffic source.",
     definition:
       "Yield is completion rate with the verdict applied — reported two ways: Yield rate, the share of submissions that reached a good verdict, and Yield value, revenue per 100 submissions.",
     status:
-      "Endpoint Forms is pre-launch. These reports exist as a specification and a demo built on sample data, not on anyone’s account.",
+      "Live in every workspace. The report is only as good as the verdicts behind it: with no outcomes recorded, it has nothing to weigh and says so.",
     how: [
       {
         step: "01",
@@ -361,11 +361,11 @@ export const FEATURES: Feature[] = [
     title: "Every form builder declares a winner before anyone has picked up the phone.",
     lead: "Hindsight split tests rank variants on Yield instead of completion rate. The winner cannot be known at the submit button, so we do not declare one there — we wait for the verdicts, and we say so while we are waiting.",
     description:
-      "Hindsight split tests rank form variants on Yield — what the submissions turned out to be worth — instead of completion rate, and refuse to declare a winner before the outcomes are in. Endpoint Forms is pre-launch.",
+      "Hindsight split tests rank form variants on Yield — what the submissions turned out to be worth — instead of completion rate, and refuse to declare a winner before the outcomes are in.",
     definition:
       "Hindsight is a split test that ranks variants on Yield rather than completion rate, and holds the result open until the verdicts come back.",
     status:
-      "Endpoint Forms is pre-launch. Hindsight is the least-validated capability on this site, for a reason we spell out below.",
+      "Live. It is also the least-validated capability on this site, for a reason we spell out below.",
     how: [
       {
         step: "01",
