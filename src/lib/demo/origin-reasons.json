@@ -1,0 +1,155 @@
+{
+  "human": [
+    {
+      "code": "surface",
+      "direction": "neither",
+      "observed": "form",
+      "weight": 0,
+      "note": "Submitted to the human form endpoint."
+    },
+    {
+      "code": "user_agent",
+      "direction": "browser",
+      "observed": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      "weight": 2,
+      "note": "The User-Agent has the shape a browser sends. Trivially copied, so it counts for something and not for much."
+    },
+    {
+      "code": "fetch_metadata",
+      "direction": "browser",
+      "observed": "mode=navigate dest=document site=same-origin",
+      "weight": 2,
+      "note": "The Sec-Fetch headers are present and internally consistent — the combination a browser actually produces for this kind of request."
+    },
+    {
+      "code": "accept",
+      "direction": "browser",
+      "observed": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "weight": 1,
+      "note": "Accept asks for HTML, which is what a browser rendering a page does."
+    },
+    {
+      "code": "accept_language",
+      "direction": "browser",
+      "observed": "en-US,en;q=0.9",
+      "weight": 1,
+      "note": "Accept-Language is set. Browsers always send it; most scripts never think to."
+    },
+    {
+      "code": "accept_encoding",
+      "direction": "browser",
+      "observed": "gzip, deflate, br, zstd",
+      "weight": 1,
+      "note": "Accept-Encoding offers Brotli or Zstandard, which needs a decompressor most HTTP clients do not ship."
+    },
+    {
+      "code": "origin_referer",
+      "direction": "browser",
+      "observed": "www.example.com",
+      "weight": 1,
+      "note": "Origin and Referer are present and agree about which page this came from."
+    },
+    {
+      "code": "client_token",
+      "direction": "browser",
+      "observed": "valid, 74s old",
+      "weight": 3,
+      "note": "The page ran JavaScript, asked this endpoint for a token, and echoed it back. Replayable by anyone who fetches one, so it is corroboration rather than proof."
+    },
+    {
+      "code": "dwell_time",
+      "direction": "neither",
+      "observed": "74s",
+      "weight": 0,
+      "note": "Time between page load and submit, recorded for the record."
+    },
+    {
+      "code": "threshold",
+      "direction": "neither",
+      "observed": "score=11 threshold=2",
+      "weight": 0,
+      "note": "Scored 11 against a bar of 2."
+    }
+  ],
+  "unverified": [
+    {
+      "code": "surface",
+      "direction": "neither",
+      "observed": "form",
+      "weight": 0,
+      "note": "Submitted to the human form endpoint."
+    },
+    {
+      "code": "user_agent",
+      "direction": "software",
+      "observed": "python-requests/2.32.3",
+      "weight": -6,
+      "note": "The User-Agent names python-requests, an HTTP client rather than a browser. The caller said what it was."
+    },
+    {
+      "code": "fetch_metadata",
+      "direction": "software",
+      "observed": "none",
+      "weight": -1,
+      "note": "No Sec-Fetch headers. Current browsers always send them, but older ones and some corporate proxies do not, so this counts lightly."
+    },
+    {
+      "code": "accept",
+      "direction": "software",
+      "observed": "*/*",
+      "weight": -1,
+      "note": "Accept is the bare wildcard most HTTP clients send by default."
+    },
+    {
+      "code": "accept_language",
+      "direction": "software",
+      "observed": "none",
+      "weight": -1,
+      "note": "No Accept-Language. A browser would have sent one."
+    },
+    {
+      "code": "accept_encoding",
+      "direction": "neither",
+      "observed": "gzip, deflate",
+      "weight": 0,
+      "note": "Accept-Encoding offers only the encodings every HTTP client defaults to."
+    },
+    {
+      "code": "origin_referer",
+      "direction": "software",
+      "observed": "none",
+      "weight": -1,
+      "note": "Neither Origin nor Referer. A browser posting a form sends at least one, though some privacy setups and proxies strip both."
+    },
+    {
+      "code": "client_token",
+      "direction": "neither",
+      "observed": "none",
+      "weight": 0,
+      "note": "No token, which is not held against the submission — plenty of real people block JavaScript."
+    },
+    {
+      "code": "threshold",
+      "direction": "neither",
+      "observed": "score=-10 threshold=2",
+      "weight": 0,
+      "note": "Unverified because the caller's User-Agent named it as software, which settles the question regardless of the score of -10."
+    }
+  ],
+  "agent": [
+    {
+      "code": "surface",
+      "direction": "software",
+      "observed": "manifest",
+      "weight": 0,
+      "note": "Submitted through the machine-callable tool surface, which is only reachable by software that went looking for it."
+    },
+    {
+      "code": "declared_agent",
+      "direction": "software",
+      "observed": "ExampleAssistant/1.4 (procurement research agent)",
+      "weight": 0,
+      "note": "The caller identified itself. Recorded as given and not verified — an agent can call itself anything."
+    }
+  ]
+}
