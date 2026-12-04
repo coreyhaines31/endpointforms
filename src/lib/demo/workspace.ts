@@ -33,7 +33,7 @@ import reasons from "./origin-reasons.json";
  */
 
 export const DEMO_SLUG = "demo";
-export const DEMO_WORKSPACE_NAME = "Fernbrook Software (sample)";
+export const DEMO_WORKSPACE_NAME = "Fernbrook (sample)";
 export const DEMO_BASE = "/demo";
 
 const ORIGIN_REASONS = reasons as Record<OriginState, OriginReason[]>;
