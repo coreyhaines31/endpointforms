@@ -15,13 +15,15 @@ type SignupCtaProps = {
   note?: string;
   /** Show the self-host link next to the button. */
   selfHost?: boolean;
+  /** Show the live demo link next to the button (#169). */
+  demo?: boolean;
 };
 
 /**
  * The call to action that replaced the waitlist when hosted sign-ups opened
  * (#156). A link, not a form: `/signup` is a real page on the app host.
  */
-export function SignupCta({ className, note, selfHost = true }: SignupCtaProps) {
+export function SignupCta({ className, note, selfHost = true, demo = false }: SignupCtaProps) {
   return (
     <div className={cn("max-w-xl", className)}>
       {note ? (
@@ -35,6 +37,14 @@ export function SignupCta({ className, note, selfHost = true }: SignupCtaProps) 
           Start free
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
+        {demo ? (
+          <Link
+            href="/demo"
+            className="inline-flex h-11 shrink-0 items-center justify-center rounded-md border border-border-control px-4 text-base font-medium text-foreground transition-colors hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            See the live demo
+          </Link>
+        ) : null}
         {selfHost ? (
           <a
             href={GITHUB_URL}
