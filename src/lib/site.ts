@@ -23,8 +23,13 @@ export const GITHUB_LICENSE_URL = `${GITHUB_URL}/blob/main/LICENSE`;
  */
 export const ARGUMENT_PATH = "/the-dishonest-dashboard";
 
-/** Primary nav. Four destinations, deliberately — the header is not a sitemap. */
+/**
+ * Primary nav. Five destinations, deliberately — the header is not a sitemap.
+ * The live demo (#169) joined the original four because it is the one page
+ * that answers "what is it like to use" without a signup.
+ */
 export const PRIMARY_NAV = [
+  { href: "/demo", label: "Live demo" },
   { href: "/features", label: "Features" },
   { href: "/tools", label: "Free tools" },
   { href: "/spam", label: "Form spam" },
@@ -39,6 +44,11 @@ export const PRIMARY_NAV = [
 export const MARKETING_ROUTES = [
   "/",
   ARGUMENT_PATH,
+  "/demo",
+  "/demo/submissions",
+  "/demo/builder",
+  "/demo/destinations",
+  "/demo/analytics",
   "/features",
   "/features/submission-provenance",
   "/features/agent-forms",
