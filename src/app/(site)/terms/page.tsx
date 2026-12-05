@@ -27,7 +27,7 @@ export default function TermsPage() {
   return (
     <main className="flex flex-1 flex-col pb-[clamp(4rem,9vw,7rem)]">
       <PageHeader
-        eyebrow="Legal · Last updated 2026-12-03"
+        eyebrow="Legal · Last updated 2026-12-04"
         title="Terms"
         lead={
           <>
@@ -69,8 +69,8 @@ export default function TermsPage() {
           <p>
             Your forms and the submissions they collect belong to you. We process submissions
             only to store them, show them to your workspace, and deliver them to the
-            destinations you configure. You can export them at any time and delete them at
-            any time. How that works, and who else is involved, is on the{" "}
+            destinations you configure. You can export them at any time, and delete them at
+            any time through the API. How that works, and who else is involved, is on the{" "}
             <TextLink href="/privacy">privacy page</TextLink>.
           </p>
           <p>
