@@ -27,7 +27,7 @@ export default function PrivacyPage() {
   return (
     <main className="flex flex-1 flex-col pb-[clamp(4rem,9vw,7rem)]">
       <PageHeader
-        eyebrow="Legal · Last updated 2026-12-03"
+        eyebrow="Legal · Last updated 2026-12-04"
         title="Privacy"
         lead={
           <>
@@ -160,17 +160,21 @@ export default function PrivacyPage() {
 
           <h2>How long we keep it</h2>
           <p>
-            Account data lasts as long as the account. Submissions last until you delete them
-            or we delete the workspace at your request; attached files can be set to expire sooner. When you
-            delete something it is deleted from the database, and it leaves the database
-            provider’s backups as they roll over.
+            Account data lasts as long as the account. Submissions and partial answers last
+            until we delete the workspace at your request. Files attached to a submission are
+            deleted 90 days after upload; the file’s name, size and checksum stay so the
+            submission can show what was there. Deleting a submission through the API
+            removes it from the inbox, exports, the API and reports, but the row stays in the
+            database marked as deleted. To have it erased for good, ask us and we will remove
+            it. Erased data leaves the database provider’s backups as they roll over.
           </p>
 
           <h2>Your rights, and how to use them</h2>
           <p>
-            You can export and delete submissions from inside the app. For anything else
-            &mdash; a copy of what we hold, a correction, deleting a workspace or the account
-            itself &mdash; get in touch through{" "}
+            You can export submissions from inside the app, and delete them through the API.
+            For anything else &mdash; a copy of what we hold, a correction, erasing
+            deleted submissions for good, deleting a workspace or the account itself &mdash;
+            get in touch through{" "}
             <TextLink href="https://corey.co" external>
               corey.co
             </TextLink>{" "}
@@ -191,8 +195,11 @@ export default function PrivacyPage() {
           <h2>Changes to this page</h2>
           <p>
             When this changes we will update the date at the top and say what changed rather
-            than silently swapping the text. This version replaced the one written for the
-            waitlist, when the site collected nothing but an email address.
+            than silently swapping the text. On 2026-12-04 we added Headstream and its cookie,
+            partial answers on multi-step forms, referrer and ad click ids, the 90-day limit on
+            attached files and how deletion really works, and noted that Google sign-in and
+            Google Sheets are not switched on yet. The 2026-12-03 version replaced the one
+            written for the waitlist, when the site collected nothing but an email address.
           </p>
         </Prose>
       </Container>
