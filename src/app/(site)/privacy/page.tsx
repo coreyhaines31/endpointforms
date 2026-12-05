@@ -7,7 +7,7 @@ import { GITHUB_URL } from "@/lib/site";
 
 const title = "Privacy";
 const description =
-  "What Endpoint Forms collects: your account, the submissions your forms receive (which are yours), and cookieless page counts on the marketing site only. No ad-platform audiences, and no analytics at all on a form we host for a customer.";
+  "What Endpoint Forms collects: your account, the submissions your forms receive (which are yours), and page analytics on the marketing site only. No ad-platform audiences, and no analytics at all on a form we host for a customer.";
 
 export const metadata: Metadata = {
   title: `${title} — Endpoint Forms`,
@@ -97,19 +97,20 @@ export default function PrivacyPage() {
           <h2>Analytics, cookies, and tracking</h2>
           <p>
             This page said “no analytics” until September 2026, and promised that if that
-            changed it would change first and name the tool. It changed, so here is the tool:
+            changed it would change first and name the tool. It changed, so here are the tools:
             this site counts page views with{" "}
-            <a href="https://usefathom.com" rel="noreferrer">Fathom Analytics</a>, loaded
-            through <a href="https://tracerkit.com" rel="noreferrer">TracerKit</a>, which is
-            our own tag manager. Still no Google Analytics, no Meta pixel, no session
-            recording, no heatmaps.
+            <a href="https://usefathom.com" rel="noreferrer">Fathom Analytics</a> and with{" "}
+            <a href="https://headstream.app" rel="noreferrer">Headstream</a>, both loaded
+            through <a href="https://tracerkit.com" rel="noreferrer">TracerKit</a>. Headstream
+            and TracerKit are our own products. Still no Google Analytics, no Meta pixel, no
+            session recording, no heatmaps.
           </p>
           <p>
             <strong>It does not run on a form we host for a customer.</strong> A hosted form is
             somebody else’s lead capture, on traffic they paid for; measuring their visitors
             would make us a third party on their page. The analytics tag is loaded by the
-            marketing site alone, and a test in the repo fails the build if it ever becomes
-            reachable from the form.
+            marketing site alone (not the signed-in app either), and a test in the repo fails
+            the build if it ever becomes reachable from the form.
           </p>
           <p>
             Fathom is cookieless, and that is checkable rather than a promise we are asking you
@@ -120,7 +121,20 @@ export default function PrivacyPage() {
             <code>blockFathomTracking</code> flag, and only if you opt out.
           </p>
           <p>
-            The marketing site sets no cookies. If you switch the theme, the word{" "}
+            Headstream is not cookieless. It sets one first-party cookie,{" "}
+            <code>hs_vid</code>, holding a random visitor id for up to 400 days, and keeps the
+            same id plus a 30-minute session id in your browser’s storage, so a return visit
+            counts as the same visitor. With it, it records the pages you view, where you
+            arrived from, campaign parameters, outbound link clicks and coarse device and
+            location information. If you submit a form on this site it would also record any
+            email, name, company or phone field in it; no form on the marketing site asks for
+            those today. Headstream runs on Cloudflare and stores events with Tinybird. It does
+            not follow you to other sites, and it is not connected to your Endpoint Forms
+            account.
+          </p>
+          <p>
+            Apart from Headstream’s cookie, the marketing site sets no cookies. If you switch
+            the theme, the word{" "}
             <code>light</code> or <code>dark</code> is saved in your browser’s local storage so
             the page doesn’t flash the wrong colours next time. That value never leaves your
             browser.
