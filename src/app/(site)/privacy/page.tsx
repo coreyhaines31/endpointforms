@@ -65,7 +65,7 @@ export default function PrivacyPage() {
           <p>
             Your answers, and any files you attached, belong to the person or company whose
             form it was. We store them for that workspace and deliver them where its owners
-            told us to (a webhook, an email or Slack). Alongside your answers we record when
+            told us to (a webhook, an email, Slack or a Google Sheet). Alongside your answers we record when
             you submitted, your browser’s user agent, the page and referrer you arrived from,
             campaign parameters and ad click ids (such as <code>gclid</code>), a salted hash of
             your IP address (never the address itself), and the Origin stamp &mdash; Human,
@@ -94,9 +94,10 @@ export default function PrivacyPage() {
           <p>
             Only the companies the thing cannot run without: Vercel (hosting), Prisma
             (the Postgres database, which also holds uploaded files), and PostShiba (sending
-            email). Slack is involved only if you add a Slack destination. Google sign-in and
-            the Google Sheets destination are not switched on yet; when they are, Google will be
-            involved only for people who use them. Destinations you configure
+            email). Google is involved only if you connect a Google Sheet, and Slack only if
+            you add a Slack destination. Google sign-in is not switched on yet; when it is,
+            Google will also be involved for people who sign in with it. Destinations you
+            configure
             receive your submissions because you told us to send them there. If we add a
             company to this list, this page changes before it does.
           </p>
@@ -197,8 +198,8 @@ export default function PrivacyPage() {
             When this changes we will update the date at the top and say what changed rather
             than silently swapping the text. On 2026-12-04 we added Headstream and its cookie,
             partial answers on multi-step forms, referrer and ad click ids, the 90-day limit on
-            attached files and how deletion really works, and noted that Google sign-in and
-            Google Sheets are not switched on yet. The 2026-12-03 version replaced the one
+            attached files and how deletion really works, and noted that Google sign-in is not
+            switched on yet. The 2026-12-03 version replaced the one
             written for the waitlist, when the site collected nothing but an email address.
           </p>
         </Prose>
