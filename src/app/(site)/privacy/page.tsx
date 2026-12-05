@@ -50,8 +50,9 @@ export default function PrivacyPage() {
           <h2>If you have an account</h2>
           <p>
             Your email address, your name if you give one, and a password hash (argon2; we
-            never store or log the password itself). If you sign in with Google, we receive
-            your email address and name from Google. We keep the workspaces you create or join,
+            never store or log the password itself). Google sign-in is not switched on yet;
+            when it is, signing in with Google will send us your email address and name. We
+            keep the workspaces you create or join,
             and a hash of the IP address of sign-in attempts so we can rate-limit them.
           </p>
           <p>
@@ -64,11 +65,16 @@ export default function PrivacyPage() {
           <p>
             Your answers, and any files you attached, belong to the person or company whose
             form it was. We store them for that workspace and deliver them where its owners
-            told us to (a webhook, an email, Slack or a Google Sheet). Alongside your answers
-            we record when you submitted, your browser’s user agent, the page and campaign
-            parameters you arrived from, a salted hash of your IP address (never the address
-            itself), and the Origin stamp &mdash; Human, Agent or Unverified &mdash; with the
-            reasons for it.
+            told us to (a webhook, an email or Slack). Alongside your answers we record when
+            you submitted, your browser’s user agent, the page and referrer you arrived from,
+            campaign parameters and ad click ids (such as <code>gclid</code>), a salted hash of
+            your IP address (never the address itself), and the Origin stamp &mdash; Human,
+            Agent or Unverified &mdash; with the reasons for it.
+          </p>
+          <p>
+            On a form with more than one screen, the answers you have given so far are saved
+            each time you move to the next screen, with the same details as above, even if you
+            never press submit. The form’s owner can see these partial answers.
           </p>
           <p>
             To change or delete what you submitted, ask the owner of the form: they control it.
@@ -88,8 +94,9 @@ export default function PrivacyPage() {
           <p>
             Only the companies the thing cannot run without: Vercel (hosting), Prisma
             (the Postgres database, which also holds uploaded files), and PostShiba (sending
-            email). Google is involved only if you sign in with Google or connect a Google
-            Sheet, and Slack only if you add a Slack destination. Destinations you configure
+            email). Slack is involved only if you add a Slack destination. Google sign-in and
+            the Google Sheets destination are not switched on yet; when they are, Google will be
+            involved only for people who use them. Destinations you configure
             receive your submissions because you told us to send them there. If we add a
             company to this list, this page changes before it does.
           </p>
