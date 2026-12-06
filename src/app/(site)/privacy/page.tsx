@@ -7,7 +7,7 @@ import { GITHUB_URL } from "@/lib/site";
 
 const title = "Privacy";
 const description =
-  "What Endpoint Forms collects: your account, the submissions your forms receive (which are yours), and cookieless page counts on the marketing site only. No ad-platform audiences, and no analytics at all on a form we host for a customer.";
+  "What Endpoint Forms collects: your account, the submissions your forms receive (which are yours), and page analytics on the marketing site only. No ad-platform audiences, and no analytics at all on a form we host for a customer.";
 
 export const metadata: Metadata = {
   title: `${title} — Endpoint Forms`,
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
   return (
     <main className="flex flex-1 flex-col pb-[clamp(4rem,9vw,7rem)]">
       <PageHeader
-        eyebrow="Legal · Last updated 2026-12-03"
+        eyebrow="Legal · Last updated 2026-12-04"
         title="Privacy"
         lead={
           <>
@@ -50,8 +50,9 @@ export default function PrivacyPage() {
           <h2>If you have an account</h2>
           <p>
             Your email address, your name if you give one, and a password hash (argon2; we
-            never store or log the password itself). If you sign in with Google, we receive
-            your email address and name from Google. We keep the workspaces you create or join,
+            never store or log the password itself). Google sign-in is not switched on yet;
+            when it is, signing in with Google will send us your email address and name. We
+            keep the workspaces you create or join,
             and a hash of the IP address of sign-in attempts so we can rate-limit them.
           </p>
           <p>
@@ -64,11 +65,16 @@ export default function PrivacyPage() {
           <p>
             Your answers, and any files you attached, belong to the person or company whose
             form it was. We store them for that workspace and deliver them where its owners
-            told us to (a webhook, an email, Slack or a Google Sheet). Alongside your answers
-            we record when you submitted, your browser’s user agent, the page and campaign
-            parameters you arrived from, a salted hash of your IP address (never the address
-            itself), and the Origin stamp &mdash; Human, Agent or Unverified &mdash; with the
-            reasons for it.
+            told us to (a webhook, an email, Slack or a Google Sheet). Alongside your answers we record when
+            you submitted, your browser’s user agent, the page and referrer you arrived from,
+            campaign parameters and ad click ids (such as <code>gclid</code>), a salted hash of
+            your IP address (never the address itself), and the Origin stamp &mdash; Human,
+            Agent or Unverified &mdash; with the reasons for it.
+          </p>
+          <p>
+            On a form with more than one screen, the answers you have given so far are saved
+            each time you move to the next screen, with the same details as above, even if you
+            never press submit. The form’s owner can see these partial answers.
           </p>
           <p>
             To change or delete what you submitted, ask the owner of the form: they control it.
@@ -88,8 +94,10 @@ export default function PrivacyPage() {
           <p>
             Only the companies the thing cannot run without: Vercel (hosting), Prisma
             (the Postgres database, which also holds uploaded files), and PostShiba (sending
-            email). Google is involved only if you sign in with Google or connect a Google
-            Sheet, and Slack only if you add a Slack destination. Destinations you configure
+            email). Google is involved only if you connect a Google Sheet, and Slack only if
+            you add a Slack destination. Google sign-in is not switched on yet; when it is,
+            Google will also be involved for people who sign in with it. Destinations you
+            configure
             receive your submissions because you told us to send them there. If we add a
             company to this list, this page changes before it does.
           </p>
@@ -97,19 +105,20 @@ export default function PrivacyPage() {
           <h2>Analytics, cookies, and tracking</h2>
           <p>
             This page said “no analytics” until September 2026, and promised that if that
-            changed it would change first and name the tool. It changed, so here is the tool:
+            changed it would change first and name the tool. It changed, so here are the tools:
             this site counts page views with{" "}
-            <a href="https://usefathom.com" rel="noreferrer">Fathom Analytics</a>, loaded
-            through <a href="https://tracerkit.com" rel="noreferrer">TracerKit</a>, which is
-            our own tag manager. Still no Google Analytics, no Meta pixel, no session
-            recording, no heatmaps.
+            <a href="https://usefathom.com" rel="noreferrer">Fathom Analytics</a> and with{" "}
+            <a href="https://headstream.app" rel="noreferrer">Headstream</a>, both loaded
+            through <a href="https://tracerkit.com" rel="noreferrer">TracerKit</a>. Headstream
+            and TracerKit are our own products. Still no Google Analytics, no Meta pixel, no
+            session recording, no heatmaps.
           </p>
           <p>
             <strong>It does not run on a form we host for a customer.</strong> A hosted form is
             somebody else’s lead capture, on traffic they paid for; measuring their visitors
             would make us a third party on their page. The analytics tag is loaded by the
-            marketing site alone, and a test in the repo fails the build if it ever becomes
-            reachable from the form.
+            marketing site alone (not the signed-in app either), and a test in the repo fails
+            the build if it ever becomes reachable from the form.
           </p>
           <p>
             Fathom is cookieless, and that is checkable rather than a promise we are asking you
@@ -120,7 +129,20 @@ export default function PrivacyPage() {
             <code>blockFathomTracking</code> flag, and only if you opt out.
           </p>
           <p>
-            The marketing site sets no cookies. If you switch the theme, the word{" "}
+            Headstream is not cookieless. It sets one first-party cookie,{" "}
+            <code>hs_vid</code>, holding a random visitor id for up to 400 days, and keeps the
+            same id plus a 30-minute session id in your browser’s storage, so a return visit
+            counts as the same visitor. With it, it records the pages you view, where you
+            arrived from, campaign parameters, outbound link clicks and coarse device and
+            location information. If you submit a form on this site it would also record any
+            email, name, company or phone field in it; no form on the marketing site asks for
+            those today. Headstream runs on Cloudflare and stores events with Tinybird. It does
+            not follow you to other sites, and it is not connected to your Endpoint Forms
+            account.
+          </p>
+          <p>
+            Apart from Headstream’s cookie, the marketing site sets no cookies. If you switch
+            the theme, the word{" "}
             <code>light</code> or <code>dark</code> is saved in your browser’s local storage so
             the page doesn’t flash the wrong colours next time. That value never leaves your
             browser.
@@ -139,17 +161,21 @@ export default function PrivacyPage() {
 
           <h2>How long we keep it</h2>
           <p>
-            Account data lasts as long as the account. Submissions last until you delete them
-            or we delete the workspace at your request; attached files can be set to expire sooner. When you
-            delete something it is deleted from the database, and it leaves the database
-            provider’s backups as they roll over.
+            Account data lasts as long as the account. Submissions and partial answers last
+            until we delete the workspace at your request. Files attached to a submission are
+            deleted 90 days after upload; the file’s name, size and checksum stay so the
+            submission can show what was there. Deleting a submission through the API
+            removes it from the inbox, exports, the API and reports, but the row stays in the
+            database marked as deleted. To have it erased for good, ask us and we will remove
+            it. Erased data leaves the database provider’s backups as they roll over.
           </p>
 
           <h2>Your rights, and how to use them</h2>
           <p>
-            You can export and delete submissions from inside the app. For anything else
-            &mdash; a copy of what we hold, a correction, deleting a workspace or the account
-            itself &mdash; get in touch through{" "}
+            You can export submissions from inside the app, and delete them through the API.
+            For anything else &mdash; a copy of what we hold, a correction, erasing
+            deleted submissions for good, deleting a workspace or the account itself &mdash;
+            get in touch through{" "}
             <TextLink href="https://corey.co" external>
               corey.co
             </TextLink>{" "}
@@ -170,8 +196,11 @@ export default function PrivacyPage() {
           <h2>Changes to this page</h2>
           <p>
             When this changes we will update the date at the top and say what changed rather
-            than silently swapping the text. This version replaced the one written for the
-            waitlist, when the site collected nothing but an email address.
+            than silently swapping the text. On 2026-12-04 we added Headstream and its cookie,
+            partial answers on multi-step forms, referrer and ad click ids, the 90-day limit on
+            attached files and how deletion really works, and noted that Google sign-in is not
+            switched on yet. The 2026-12-03 version replaced the one
+            written for the waitlist, when the site collected nothing but an email address.
           </p>
         </Prose>
       </Container>
