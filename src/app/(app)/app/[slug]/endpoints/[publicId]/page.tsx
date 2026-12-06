@@ -5,6 +5,8 @@ import { Container } from "@/components/container";
 import { EmptyState, Panel, PanelBody, PanelHeader } from "@/components/app/panel";
 import { ArchiveEndpointForm, RenameEndpointForm } from "@/components/app/endpoint-forms";
 import { EndpointSnippet } from "@/components/app/endpoint-snippet";
+import { EmailVerificationSettingsForm } from "@/components/app/email-verification-settings";
+import { getEmailSettings } from "@/lib/email-verification/settings";
 import { ProvenanceChip } from "@/components/provenance-chip";
 import { DataTable, Td, Th } from "@/components/app/table";
 import { RelativeTime } from "@/components/app/time";
@@ -44,6 +46,7 @@ export default async function EndpointDetailPage({
 
   const endpoint = await getEndpointByPublicId(workspace.id, publicId);
   if (!endpoint) notFound();
+  const emailSettings = await getEmailSettings(workspace.id, endpoint.id);
 
   const recent = await listSubmissions(
     workspace.id,
@@ -145,6 +148,11 @@ export default async function EndpointDetailPage({
             />
           </PanelBody>
         )}
+      </Panel>
+
+      <Panel className="mt-6">
+        <PanelHeader title="Email verification" description="Optional Truelist checks before submissions reach your destinations. Every submission stays in your inbox." />
+        <PanelBody><EmailVerificationSettingsForm slug={workspace.slug} publicId={endpoint.publicId} settings={emailSettings} /></PanelBody>
       </Panel>
 
       <YieldPanel className="mt-6" report={yieldReport} />

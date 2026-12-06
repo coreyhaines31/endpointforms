@@ -10,6 +10,7 @@ import { Absent, DataTable, Fact, Td, Th } from "@/components/app/table";
 import { AbsoluteTime, RelativeTime } from "@/components/app/time";
 import { SpamChip } from "@/components/app/spam-chip";
 import { SpamPanel } from "@/components/app/spam-panel";
+import { EmailVerificationChip } from "@/components/app/email-verification-chip";
 import { VerdictChip } from "@/components/app/verdict-chip";
 import {
   formatMoney,
@@ -120,6 +121,15 @@ export default async function SubmissionDetailPage({
       </Panel>
 
       <AttachmentsPanel files={submission.files} />
+
+      {submission.emailVerification ? <Panel className="mt-6">
+        <PanelHeader title="Email verification" description={`Truelist result for the ${submission.emailVerification.fieldKey} field.`} />
+        <PanelBody>
+          <EmailVerificationChip assessment={submission.emailVerification} />
+          <p className="mt-3 text-sm text-muted-foreground">{submission.emailVerification.deliveryHeld ? "Destinations are held because Truelist marked this address invalid. The submission is kept here and in exports. Redelivery does not bypass this hold." : submission.emailVerification.status === "pending" ? "The check is waiting to finish before destinations run." : "This result does not hold destination delivery. It does not change the submission’s spam mark or outcome."}</p>
+          {submission.emailVerification.status === "unknown" ? <p className="mt-2 text-sm text-muted-foreground">{submission.emailVerification.reason === "missing_email" ? "The configured field was missing or did not contain one email address." : submission.emailVerification.reason === "settings_changed" ? "Verification settings changed before this check could run." : "Deliverability could not be verified. The submission can still be forwarded."}</p> : null}
+        </PanelBody>
+      </Panel> : null}
 
       <OriginPanel origin={submission.origin} reasons={submission.originReasons} />
 
