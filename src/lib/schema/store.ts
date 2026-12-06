@@ -1,7 +1,7 @@
 import { desc, eq, inArray } from "drizzle-orm";
 
 import { newId } from "../../db/ids.ts";
-import { withWorkspace } from "../../db/scoped.ts";
+import { withWorkspace, type WorkspaceScope } from "../../db/scoped.ts";
 import { endpoints, formSchemas, submissions } from "../../db/schema.ts";
 import type { JsonValue } from "../ingest/body.ts";
 import {
@@ -70,10 +70,27 @@ const UNIQUE_VIOLATION = "23505";
 export async function publishSchemaVersion(
   input: PublishSchemaInput,
 ): Promise<PublishedSchema> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      return await withWorkspace(input.workspaceId, (ws) => publishSchemaInWorkspace(ws, input));
+    } catch (error) {
+      if (attempt < 2 && isUniqueViolation(error)) continue;
+      throw error;
+    }
+  }
+
+  throw new Error("The schema version could not be written after three attempts.");
+}
+
+/** Reuses the caller's transaction when an endpoint and its first schema are created together. */
+export async function publishSchemaInWorkspace(
+  ws: WorkspaceScope,
+  input: PublishSchemaInput,
+): Promise<PublishedSchema> {
+  if (ws.workspaceId !== input.workspaceId) {
+    throw new Error("The schema workspace does not match the transaction.");
+  }
   if (input.source === "inferred" && !input.createdByUserId) {
-    // The one hard precondition. `infer.ts` proposes; a person confirms; only
-    // then is there a user id to record. Without this the "propose, never
-    // auto-apply" rule would be a comment rather than a guarantee.
     throw new SchemaStoreError(
       "confirmation_required",
       "An inferred schema must be confirmed by someone before it can be published; no user was recorded.",
@@ -83,64 +100,44 @@ export async function publishSchemaVersion(
   const mode = input.mode ?? "warn";
   const activate = input.activate ?? true;
   const fields = serializeSchemaDocument(input.document);
+  const [endpoint] = await ws.tx
+    .select({ id: endpoints.id })
+    .from(endpoints)
+    .where(ws.where(endpoints, eq(endpoints.id, input.endpointId)))
+    .limit(1);
 
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      return await withWorkspace(input.workspaceId, async (ws) => {
-        const endpoint = await ws.tx
-          .select({ id: endpoints.id })
-          .from(endpoints)
-          .where(ws.where(endpoints, eq(endpoints.id, input.endpointId)))
-          .limit(1);
-
-        if (!endpoint[0]) {
-          throw new SchemaStoreError(
-            "endpoint_not_found",
-            "That endpoint does not exist in this workspace.",
-          );
-        }
-
-        const latest = await ws.tx
-          .select({ version: formSchemas.version })
-          .from(formSchemas)
-          .where(ws.where(formSchemas, eq(formSchemas.endpointId, input.endpointId)))
-          .orderBy(desc(formSchemas.version))
-          .limit(1);
-
-        const version = (latest[0]?.version ?? 0) + 1;
-        const id = newId();
-
-        await ws.tx.insert(formSchemas).values({
-          id,
-          workspaceId: input.workspaceId,
-          endpointId: input.endpointId,
-          version,
-          fields,
-          mode,
-          source: input.source,
-          createdByUserId: input.createdByUserId ?? null,
-        });
-
-        if (activate) {
-          await ws.tx
-            .update(endpoints)
-            .set({ activeSchemaVersionId: id, updatedAt: new Date() })
-            .where(ws.where(endpoints, eq(endpoints.id, input.endpointId)));
-        }
-
-        return { id, version, mode, source: input.source, active: activate };
-      });
-    } catch (error) {
-      if (attempt < 2 && isUniqueViolation(error)) continue;
-      throw error;
-    }
+  if (!endpoint) {
+    throw new SchemaStoreError("endpoint_not_found", "That endpoint does not exist in this workspace.");
   }
 
-  // Unreachable: the loop either returns or rethrows.
-  throw new SchemaStoreError(
-    "endpoint_not_found",
-    "The schema version could not be written after three attempts.",
-  );
+  const [latest] = await ws.tx
+    .select({ version: formSchemas.version })
+    .from(formSchemas)
+    .where(ws.where(formSchemas, eq(formSchemas.endpointId, input.endpointId)))
+    .orderBy(desc(formSchemas.version))
+    .limit(1);
+
+  const version = (latest?.version ?? 0) + 1;
+  const id = newId();
+  await ws.tx.insert(formSchemas).values({
+    id,
+    workspaceId: input.workspaceId,
+    endpointId: input.endpointId,
+    version,
+    fields,
+    mode,
+    source: input.source,
+    createdByUserId: input.createdByUserId ?? null,
+  });
+
+  if (activate) {
+    await ws.tx
+      .update(endpoints)
+      .set({ activeSchemaVersionId: id, updatedAt: new Date() })
+      .where(ws.where(endpoints, eq(endpoints.id, input.endpointId)));
+  }
+
+  return { id, version, mode, source: input.source, active: activate };
 }
 
 function isUniqueViolation(error: unknown): boolean {
