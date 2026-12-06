@@ -4,7 +4,7 @@ import { z } from "zod";
 import { newId } from "../../db/ids.ts";
 import { endpointEmailPolicies, endpoints } from "../../db/schema.ts";
 import { withWorkspace } from "../../db/scoped.ts";
-import { encrypt } from "../crypto/encrypt.ts";
+import { decrypt, encrypt } from "../crypto/encrypt.ts";
 import type { EmailVerificationSettings } from "./types.ts";
 
 export const emailPolicyInput = z.strictObject({
@@ -31,6 +31,11 @@ export async function saveEmailSettings(workspaceId: string, endpointPublicId: s
     if (!endpoint) return false;
     const [prior] = await ws.tx.select().from(endpointEmailPolicies)
       .where(ws.where(endpointEmailPolicies, eq(endpointEmailPolicies.endpointId, endpoint.id))).limit(1);
+    let sameKey = !value.apiKey && !value.removeApiKey;
+    if (value.apiKey && prior?.encryptedApiKey && !value.removeApiKey) {
+      try { sameKey = decrypt(prior.encryptedApiKey, workspaceId) === value.apiKey; } catch { sameKey = false; }
+    }
+    if (prior && prior.enabled === value.enabled && prior.fieldKey === value.fieldKey && prior.blockInvalid === value.blockInvalid && sameKey) return true;
     const encryptedApiKey = value.removeApiKey ? null : value.apiKey ? encrypt(value.apiKey, workspaceId) : prior?.encryptedApiKey ?? null;
     if (value.enabled && !encryptedApiKey) throw new Error("Add a Truelist API key before enabling verification.");
     await ws.tx.insert(endpointEmailPolicies).values({ id: newId(), workspaceId, endpointId: endpoint.id, enabled: value.enabled, fieldKey: value.fieldKey, blockInvalid: value.blockInvalid, encryptedApiKey })
