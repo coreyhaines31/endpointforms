@@ -3,6 +3,7 @@ CREATE TABLE "oauth_clients" (
 	"client_id" text NOT NULL,
 	"name" text NOT NULL,
 	"redirect_uris" text[] NOT NULL,
+	"grant_types" text[] NOT NULL,
 	"metadata_expires_at" timestamp with time zone,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "oauth_clients_client_id_unique" UNIQUE("client_id")

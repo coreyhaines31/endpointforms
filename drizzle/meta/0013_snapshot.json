@@ -1470,6 +1470,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "grant_types": {
+          "name": "grant_types",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {},

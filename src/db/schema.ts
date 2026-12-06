@@ -164,6 +164,7 @@ export const oauthClients = pgTable("oauth_clients", {
   clientId: text("client_id").notNull().unique(),
   name: text("name").notNull(),
   redirectUris: text("redirect_uris").array().notNull(),
+  grantTypes: text("grant_types").array().notNull(),
   metadataExpiresAt: timestamp("metadata_expires_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
