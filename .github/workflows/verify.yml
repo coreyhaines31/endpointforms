@@ -47,6 +47,11 @@ jobs:
       - run: npm run lint
       - run: npx tsc --noEmit
 
+      - name: Migrate an initialized schema without database CREATE
+        env:
+          MIGRATION_TEST_ADMIN_URL: postgres://postgres:postgres@localhost:5433/postgres
+        run: node --experimental-strip-types tests/migration-permissions.test.mts
+
       - name: Create the non-superuser app role
         env:
           PGPASSWORD: postgres
