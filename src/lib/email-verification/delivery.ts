@@ -69,7 +69,7 @@ export async function finishEmailDelivery(workspaceId: string, submissionPublicI
 }
 
 function pendingBefore(now: Date) {
-  return sql`${submissions.emailVerification}->>'dispatched' = 'false' and ${submissions.createdAt} < ${new Date(now.getTime() - RECOVER_AFTER_MS)} and (${submissions.emailVerification}->>'leaseUntil' is null or (${submissions.emailVerification}->>'leaseUntil')::timestamptz < ${now})`;
+  return sql`${submissions.emailVerification}->>'dispatched' = 'false' and ${submissions.createdAt} < ${new Date(now.getTime() - RECOVER_AFTER_MS).toISOString()}::timestamptz and (${submissions.emailVerification}->>'leaseUntil' is null or (${submissions.emailVerification}->>'leaseUntil')::timestamptz < ${now.toISOString()}::timestamptz)`;
 }
 
 export async function emailDeliveryWorkspaces(now: Date, limit: number): Promise<string[]> {
