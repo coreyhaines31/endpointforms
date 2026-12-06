@@ -40,6 +40,7 @@ export function buildPayload(
       verdictValue: source.verdictValue,
       verdictCurrency: source.verdictCurrency,
       values: source.values,
+      ...(source.emailVerification ? { emailVerification: source.emailVerification } : {}),
       attribution: {
         utmSource: source.utmSource,
         utmMedium: source.utmMedium,

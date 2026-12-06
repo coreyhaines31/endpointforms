@@ -1,4 +1,5 @@
 import { adapterFor } from "./adapters/index.ts";
+import { finishEmailDelivery, pendingEmailDeliveries, prepareEmailDelivery } from "../email-verification/delivery.ts";
 import { buildPayload, sampleSource, serialisePayload } from "./payload.ts";
 import { decideRetry } from "./retry.ts";
 import { deliveryIdFor } from "./signature.ts";
@@ -57,6 +58,8 @@ import type { AdapterResult, PayloadSource } from "./types.ts";
  */
 
 export type DispatchOptions = {
+  emailVerificationFetchImpl?: typeof fetch;
+  firstDeliveryOnly?: boolean;
   /** Injected by the tests. Defaults to the global `fetch`. */
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
@@ -88,7 +91,8 @@ export function dispatchSubmission(input: {
   submissionPublicId: string;
 }): void {
   runAfterResponse(async () => {
-    await deliverSubmission(input.workspaceId, input.submissionPublicId);
+    await deliverSubmission(input.workspaceId, input.submissionPublicId, { firstDeliveryOnly: true });
+    await sweepPendingEmailDeliveries(input.workspaceId, { endpointId: input.endpointId, limit: 5 });
     // Opportunistic, and bounded. See the note at the top of the file: this is
     // what stands in for a cron, and it is not as good as one.
     await sweepDueRetries(input.workspaceId, { endpointId: input.endpointId, limit: 5 });
@@ -127,17 +131,42 @@ export async function deliverSubmission(
 
   if (!job) return { delivered: 0, failed: 0, skipped: 0 };
 
-  const results = await Promise.all(
+  const verification = await prepareEmailDelivery(workspaceId, submissionPublicId, { fetchImpl: options.emailVerificationFetchImpl });
+  if (verification.busy) return { delivered: 0, failed: 0, skipped: job.destinations.length };
+  job.source.emailVerification = verification.assessment;
+  let completed = false;
+  try {
+    if (verification.assessment?.deliveryHeld) {
+      completed = true;
+      return { delivered: 0, failed: 0, skipped: job.destinations.length };
+    }
+    const results = await Promise.all(
     job.destinations.map((destination) =>
       attemptDelivery(workspaceId, job, destination, options),
     ),
-  );
+    );
+    completed = true;
 
-  return {
-    delivered: results.filter((result) => result === "delivered").length,
-    failed: results.filter((result) => result === "failed").length,
-    skipped: results.filter((result) => result === "skipped").length,
-  };
+    return {
+      delivered: results.filter((result) => result === "delivered").length,
+      failed: results.filter((result) => result === "failed").length,
+      skipped: results.filter((result) => result === "skipped").length,
+    };
+  } finally {
+    await finishEmailDelivery(workspaceId, submissionPublicId, verification.leaseId, completed);
+  }
+}
+
+export async function sweepPendingEmailDeliveries(workspaceId: string, options: DispatchOptions & { endpointId?: string; limit?: number } = {}): Promise<DispatchSummary> {
+  const ids = await pendingEmailDeliveries(workspaceId, options);
+  const total = { delivered: 0, failed: 0, skipped: 0 };
+  for (const id of ids) {
+    const result = await deliverSubmission(workspaceId, id, { ...options, firstDeliveryOnly: true });
+    total.delivered += result.delivered;
+    total.failed += result.failed;
+    total.skipped += result.skipped;
+  }
+  return total;
 }
 
 /**
@@ -154,6 +183,7 @@ async function attemptDelivery(
   destination: Deliverable,
   options: DispatchOptions & { claim?: DueRetry },
 ): Promise<"delivered" | "failed" | "skipped"> {
+  if (options.firstDeliveryOnly && await lastAttemptNumber(workspaceId, destination.destinationId, job.submissionId) > 0) return "skipped";
   const adapter = adapterFor(destination.kind);
   const startedAt = options.now ?? new Date();
 
