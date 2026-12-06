@@ -39,7 +39,7 @@ Usage
   endpointforms whoami
   endpointforms endpoints ls
   endpointforms endpoints get <endpoint-id>
-  endpointforms endpoints create <name>
+  endpointforms endpoints create <name> [--schema <schema.json | ->]
   endpointforms submissions ls [filters] [--limit n] [--cursor c] [--all]
   endpointforms submissions get <submission-id>
   endpointforms submissions export [filters] [--format csv|json] [--output <file>]
@@ -77,6 +77,7 @@ const OPTIONS = {
   output: { type: "string", short: "o" },
   mode: { type: "string" },
   draft: { type: "boolean" },
+  schema: { type: "string" },
 } as const;
 
 type Values = ReturnType<typeof parse>["values"];
@@ -267,9 +268,25 @@ async function endpoints(ctx: Context, sub: string | undefined, arg: string | un
       return;
     }
     case "create": {
-      const e = (await client.send("POST", "/endpoints", { name: need(arg, "a name") })) as Endpoint & { notifies: string | null };
+      const name = need(arg, "a name");
+      let document: unknown;
+      if (ctx.values.schema !== undefined) {
+        const source = ctx.values.schema;
+        const text = source === "-" ? await ctx.io.readStdin() : await readFile(source, "utf8");
+        try {
+          document = JSON.parse(text);
+        } catch {
+          throw new UsageError(`${source === "-" ? "stdin" : source} is not valid JSON.`);
+        }
+      }
+      const e = (await client.send("POST", "/endpoints", { name, ...(document !== undefined ? { document } : {}) })) as Endpoint & {
+        notifies: string | null;
+        form?: { url: string; snippets: { id: string; code: string }[] };
+      };
       print(ctx, e, () =>
-        [`Created ${e.name} (${e.id}).`, `Point a form's action at ${e.submit_url}`, e.notifies ? `Submissions are emailed to ${e.notifies}.` : ""].filter(Boolean).join("\n"),
+        [`Created ${e.name} (${e.id}).`,
+          ...(e.form ? [`Hosted form: ${e.form.url}`, e.form.snippets.find((s) => s.id === "inline")?.code] : [`Point a form's action at ${e.submit_url}`]),
+          e.notifies ? `Submissions are emailed to ${e.notifies}.` : ""].filter(Boolean).join("\n"),
       );
       return;
     }
