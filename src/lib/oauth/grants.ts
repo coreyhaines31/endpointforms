@@ -8,6 +8,7 @@ import { withWorkspace } from "../../db/scoped.ts";
 import { memberships, oauthClients, oauthGrants, oauthRequests, users, workspaces } from "../../db/schema.ts";
 import { defaultWorkspaceName } from "../account/onboarding.ts";
 import { suggestSlug } from "../workspaces/slug.ts";
+import { listWorkspacesForUser } from "../workspaces/queries.ts";
 import { resolveOAuthClient, type ClientOptions } from "./clients.ts";
 import { GRANT_TTL_SECONDS, newOAuthSecret, OAuthProblem, parseConnectorScopes, REQUEST_TTL_SECONDS, requireResource, secretHash, secretMatches } from "./config.ts";
 
@@ -130,7 +131,12 @@ export async function revokeOAuthGrant(workspaceId: string, grantId: string): Pr
 export async function listOAuthGrants(workspaceId: string) {
   return withWorkspace(workspaceId, (ws) => ws.tx.select({
     id: oauthGrants.id, client: oauthClients.name, clientId: oauthClients.clientId,
-    scopes: oauthGrants.scopes, expiresAt: oauthGrants.expiresAt, createdAt: oauthGrants.createdAt,
-  }).from(oauthGrants).innerJoin(oauthClients, eq(oauthClients.id, oauthGrants.clientId))
+    scopes: oauthGrants.scopes, expiresAt: oauthGrants.expiresAt, createdAt: oauthGrants.createdAt, authorizedBy: users.email,
+  }).from(oauthGrants).innerJoin(oauthClients, eq(oauthClients.id, oauthGrants.clientId)).innerJoin(users, eq(users.id, oauthGrants.userId))
     .where(ws.where(oauthGrants, isNull(oauthGrants.revokedAt), gt(oauthGrants.expiresAt, new Date()))));
+}
+
+export async function oauthConsentAccount(userId: string) {
+  const [user] = await unsafeDb.select({ verified: users.emailVerified }).from(users).where(eq(users.id, userId)).limit(1);
+  return { verified: Boolean(user?.verified), memberships: await listWorkspacesForUser(userId) };
 }
