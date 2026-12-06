@@ -31,6 +31,7 @@ export const DEFAULT_PAGE_LIMIT = 50;
 export const MAX_PAGE_LIMIT = 200;
 
 export type ApiSubmission = {
+  email_verification: SubmissionListItem["emailVerification"];
   id: string;
   endpoint: { id: string; name: string };
   submitted_at: string;
@@ -95,6 +96,7 @@ function toApiSubmission(
   ownFileIds: ReadonlyMap<string, Date | null> = new Map(),
 ): ApiSubmission {
   return {
+    email_verification: row.emailVerification ?? null,
     id: row.publicId,
     endpoint: { id: row.endpointPublicId, name: row.endpointName },
     submitted_at: row.submittedAt.toISOString(),

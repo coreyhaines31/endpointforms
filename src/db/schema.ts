@@ -22,6 +22,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { newId } from "./ids.ts";
+import type { EmailVerificationState } from "../lib/email-verification/types.ts";
 
 /**
  * The data model. `docs/21-data-model.md` explains the reasoning; this file is
@@ -529,6 +530,7 @@ export const submissions = pgTable(
 
     /** Parsed field values. */
     values: jsonb("values").notNull().default({}),
+    emailVerification: jsonb("email_verification").$type<EmailVerificationState>(),
     /**
      * The payload exactly as received. When a customer says "the data is wrong"
      * (#29) this is the only thing that can settle it.
@@ -610,6 +612,9 @@ export const submissions = pgTable(
       .where(sql`${t.idempotencyKey} is not null`),
     // Every list query in the product is this index.
     index("submissions_endpoint_created_at_idx").on(t.endpointId, t.createdAt.desc()),
+    index("submissions_email_verification_pending_idx")
+      .on(t.endpointId, t.createdAt)
+      .where(sql`${t.emailVerification}->>'dispatched' = 'false'`),
     index("submissions_workspace_created_at_idx").on(t.workspaceId, t.createdAt.desc()),
     index("submissions_schema_version_id_idx").on(t.schemaVersionId),
     // The inbox filters on these two constantly, and Yield reports group by them.
@@ -1064,6 +1069,27 @@ export const endpointSpamPolicies = pgTable(
   ],
 );
 
+export const endpointEmailPolicies = pgTable(
+  "endpoint_email_policies",
+  {
+    id: uuid("id").primaryKey().$defaultFn(newId),
+    workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
+    endpointId: uuid("endpoint_id").notNull(),
+    enabled: boolean("enabled").notNull().default(false),
+    fieldKey: text("field_key").notNull().default("email"),
+    blockInvalid: boolean("block_invalid").notNull().default(false),
+    encryptedApiKey: text("encrypted_api_key"),
+    revision: integer("revision").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({ columns: [t.workspaceId, t.endpointId], foreignColumns: [endpoints.workspaceId, endpoints.id], name: "endpoint_email_policies_endpoint_fk" }).onDelete("cascade"),
+    uniqueIndex("endpoint_email_policies_endpoint_key").on(t.endpointId),
+    index("endpoint_email_policies_workspace_idx").on(t.workspaceId),
+  ],
+);
+
 // ---------------------------------------------------------------------------
 // Verdict — outcome API keys (#57)
 // ---------------------------------------------------------------------------
@@ -1426,6 +1452,7 @@ export const workspaceScopedTables = [
   deliveryAttempts,
   spamListEntries,
   endpointSpamPolicies,
+  endpointEmailPolicies,
   verdictApiKeys,
   splitTests,
   splitTestVariants,
@@ -1444,6 +1471,7 @@ export const workspaceScopedTableNames = [
   "delivery_attempts",
   "spam_list_entries",
   "endpoint_spam_policies",
+  "endpoint_email_policies",
   "verdict_api_keys",
   "split_tests",
   "split_test_variants",

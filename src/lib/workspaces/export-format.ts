@@ -108,6 +108,7 @@ export function toJson(rows: SubmissionExportRow[]): string {
       count: rows.length,
       truncated: rows.length >= EXPORT_LIMIT,
       submissions: rows.map((row) => ({
+        emailVerification: row.emailVerification ?? null,
         id: row.publicId,
         endpoint: { id: row.endpointPublicId, name: row.endpointName },
         submittedAt: row.submittedAt.toISOString(),
@@ -146,6 +147,11 @@ export function toJson(rows: SubmissionExportRow[]): string {
 }
 
 const FIXED_COLUMNS = [
+  "email_status",
+  "email_field",
+  "email_checked_at",
+  "email_reason",
+  "email_delivery_held",
   "submission_id",
   "received_at",
   "endpoint",
@@ -212,6 +218,11 @@ export function toCsv(rows: SubmissionExportRow[]): string {
 
   for (const row of rows) {
     const cells: string[] = [
+      row.emailVerification?.status ?? "",
+      row.emailVerification?.fieldKey ?? "",
+      row.emailVerification?.checkedAt ?? "",
+      row.emailVerification?.reason ?? "",
+      row.emailVerification ? String(row.emailVerification.deliveryHeld) : "",
       row.publicId,
       row.submittedAt.toISOString(),
       row.endpointName,
