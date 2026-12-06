@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { eq } from "drizzle-orm";
 import { sqlClient, unsafeDb } from "../src/db/client.ts";
 import { newId } from "../src/db/ids.ts";
-import { endpointEmailPolicies, submissions, workspaces } from "../src/db/schema.ts";
+import { endpointEmailPolicies, memberships, submissions, users, workspaces } from "../src/db/schema.ts";
 import { withWorkspace } from "../src/db/scoped.ts";
 import { decrypt, isEncrypted } from "../src/lib/crypto/encrypt.ts";
 import { createDestination, newDestinationSecret } from "../src/lib/destinations/index.ts";
@@ -14,9 +14,14 @@ import { publicEmailVerification } from "../src/lib/email-verification/types.ts"
 import { resolveEndpoint, storeSubmission, type SubmissionRecord } from "../src/lib/ingest/store.ts";
 import { createEndpoint } from "../src/lib/workspaces/endpoints.ts";
 import { getSubmission } from "../src/lib/workspaces/submissions.ts";
+import { createVerdictApiKey } from "../src/lib/verdict/key-store.ts";
+import { authenticateAccountKey } from "../src/lib/account/auth.ts";
+import { handleAccountMcpRequest } from "../src/lib/account/mcp.ts";
+import { getEndpoint, updateEndpoint } from "../src/lib/api/endpoints.ts";
 
 const workspaceId = newId();
 const otherWorkspaceId = newId();
+const ownerId = newId();
 let checks = 0;
 const sent: Record<string, unknown>[] = [];
 let providerState = "ok";
@@ -38,6 +43,8 @@ try {
     { id: workspaceId, slug: `email-${workspaceId}`, name: "Email QA" },
     { id: otherWorkspaceId, slug: `email-${otherWorkspaceId}`, name: "Other QA" },
   ]);
+  await unsafeDb.insert(users).values({ id: ownerId, email: `email-${ownerId}@example.com` });
+  await unsafeDb.insert(memberships).values({ id: newId(), userId: ownerId, workspaceId, role: "owner" });
   const endpoint = await createEndpoint(workspaceId, "Email QA");
   const resolved = await resolveEndpoint(endpoint.publicId);
   assert(resolved);
@@ -154,9 +161,24 @@ try {
   assert.equal(sent.length, beforeRecovery + 1);
   assert.equal(checks, beforeRecoveryChecks + 1);
   assert.equal((await stateOf(original.publicId))?.dispatched, true);
+  const accountKey = await createVerdictApiKey({ workspaceId, createdByUserId: ownerId, label: "Email QA", scopes: ["endpoints:read", "endpoints:write"] });
+  const ctx = { caller: await authenticateAccountKey(accountKey.key) };
+  assert.equal((await getEndpoint(ctx, endpoint.publicId)).email_verification?.hasApiKey, true);
+  await assert.rejects(updateEndpoint({ caller: { ...ctx.caller, scopes: ["endpoints:read"] } }, endpoint.publicId, { email_verification: { enabled: false, fieldKey: "email", blockInvalid: true } }), { code: "forbidden" });
+  for (const confirm of [false, true]) {
+    const response = await handleAccountMcpRequest(new Request("http://localhost/api/mcp", {
+      method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${accountKey.key}` },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "update_endpoint", arguments: { endpoint_id: endpoint.publicId, email_verification: { enabled: false, fieldKey: "email", blockInvalid: true, apiKey: "qa-private-preview-key" }, confirm } } }),
+    }));
+    const reply = await response.text();
+    assert.equal(reply.includes("qa-private-preview-key"), false);
+    assert.equal(reply.includes("confirmation_required"), !confirm);
+    assert.equal((await getEmailSettings(workspaceId, resolved.id)).enabled, !confirm);
+  }
 } finally {
   await unsafeDb.delete(workspaces).where(eq(workspaces.id, workspaceId));
   await unsafeDb.delete(workspaces).where(eq(workspaces.id, otherWorkspaceId));
+  await unsafeDb.delete(users).where(eq(users.id, ownerId));
   await sqlClient.end();
 }
 console.log("PASS email verification database: opt-in, encryption, RLS, holds, consent to forwarding, fail-open and concurrency");
