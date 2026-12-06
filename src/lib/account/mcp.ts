@@ -15,6 +15,7 @@ import {
 import { getFormSchema, setFormSchema } from "../api/forms.ts";
 import { exportSubmissions, getSubmission, listSubmissions, MAX_PAGE_LIMIT } from "../api/submissions.ts";
 import { requestEmailCode, type Mailer } from "../auth/email-code.ts";
+import { emailPolicyInput } from "../email-verification/settings.ts";
 import { readBodyCapped } from "../ingest/body.ts";
 import { clientIp, hashIp } from "../ingest/client.ts";
 import { isIngestError } from "../ingest/errors.ts";
@@ -388,15 +389,19 @@ const TOOLS: Tool[] = [
   },
   {
     name: "update_endpoint",
-    title: "Rename, archive or restore an endpoint",
+    title: "Update an endpoint",
     description:
-      'Renames an endpoint, or archives it (archived: true) or restores it (archived: false). Archiving makes it refuse new submissions, so it needs "confirm": true — call without it first and relay what it says. Needs endpoints:write.',
+      'Renames, archives or restores an endpoint, or configures optional Truelist email verification. Archiving and verification changes need "confirm": true — call without it first and relay what it says. Verification shares the selected email field with Truelist and uses the customer’s allowance. Never repeat an API key in a reply. Needs endpoints:write.',
     inputSchema: {
       type: "object",
       properties: {
         endpoint_id: endpointIdArg,
         name: { type: "string", description: "A new name." },
         archived: { type: "boolean", description: "true archives, false restores." },
+        email_verification: {
+          type: "object", additionalProperties: false, required: ["enabled", "fieldKey", "blockInvalid"],
+          properties: { enabled: { type: "boolean" }, fieldKey: { type: "string", minLength: 1, maxLength: 120 }, blockInvalid: { type: "boolean" }, apiKey: { type: "string", maxLength: 512, description: "Private key; blank keeps the saved key. Never returned." }, removeApiKey: { type: "boolean" } },
+        },
         confirm: confirmArg,
       },
       required: ["endpoint_id"],
@@ -852,6 +857,15 @@ async function previewEndpoint(context: ApiContext, endpointId: unknown) {
 async function updateEndpointTool(args: Record<string, unknown>, ctx: ToolContext): Promise<ToolResult> {
   const { endpoint_id, confirm, ...patch } = args;
   const context = await api(ctx);
+  if (patch.email_verification !== undefined && confirm !== true) {
+    const policy = emailPolicyInput.safeParse(patch.email_verification);
+    if (!policy.success) return fail("invalid_request", "Check the email verification settings.");
+    const endpoint = await previewEndpoint(context, endpoint_id);
+    return needsConfirmation(
+      `${policy.data.enabled ? "Enabling" : "Disabling"} email verification on "${endpoint.name}" (${endpoint.id}) for field ${JSON.stringify(policy.data.fieldKey)}. When enabled, future addresses are sent to Truelist using the customer's allowance. Invalid-only destination hold: ${policy.data.blockInvalid ? "on" : "off"}. Submissions and historical results stay in the inbox.`,
+      { endpoint, email_verification: { enabled: policy.data.enabled, fieldKey: policy.data.fieldKey, blockInvalid: policy.data.blockInvalid, replaces_key: Boolean(policy.data.apiKey), removes_key: Boolean(policy.data.removeApiKey) } },
+    );
+  }
   if (patch.archived === true && confirm !== true) {
     const endpoint = await previewEndpoint(context, endpoint_id);
     return needsConfirmation(

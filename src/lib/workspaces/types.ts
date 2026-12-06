@@ -2,6 +2,7 @@ import type { MembershipRole } from "../../db/schema.ts";
 import type { OriginReason, OriginState } from "../origin/types.ts";
 import type { SpamReason, SpamState } from "../spam/types.ts";
 import type { SubmissionFileRow } from "../uploads/types.ts";
+import type { EmailVerification } from "../email-verification/types.ts";
 
 /**
  * The shapes the workspace queries return.
@@ -122,6 +123,7 @@ export type SubmissionFilters = {
 };
 
 export type SubmissionListItem = {
+  emailVerification?: EmailVerification | null;
   publicId: string;
   endpointPublicId: string;
   endpointName: string;

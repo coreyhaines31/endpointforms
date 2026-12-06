@@ -3,7 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { unsafeDb } from "../../db/client.ts";
 import { newId, newSubmissionPublicId } from "../../db/ids.ts";
 import { withWorkspace } from "../../db/scoped.ts";
-import { endpoints, formSchemas, submissions } from "../../db/schema.ts";
+import { endpointEmailPolicies, endpoints, formSchemas, submissions } from "../../db/schema.ts";
 import type { OriginReason, OriginState } from "../origin/types.ts";
 import type { SpamReason } from "../spam/types.ts";
 import { readStoredDocument, type FormSchemaDocument } from "../schema/format.ts";
@@ -219,6 +219,8 @@ export async function storeSubmission(
   record: SubmissionRecord,
 ): Promise<StoredSubmission> {
   return withWorkspace(endpoint.workspaceId, async (ws) => {
+    const [emailPolicy] = await ws.tx.select({ enabled: endpointEmailPolicies.enabled, fieldKey: endpointEmailPolicies.fieldKey, blockInvalid: endpointEmailPolicies.blockInvalid, revision: endpointEmailPolicies.revision })
+      .from(endpointEmailPolicies).where(ws.where(endpointEmailPolicies, eq(endpointEmailPolicies.endpointId, endpoint.id))).limit(1);
     const inserted = await ws.tx
       .insert(submissions)
       .values({
@@ -237,6 +239,11 @@ export async function storeSubmission(
         // nothing recomputes it afterwards.
         variantId: record.variantId,
         values: record.values,
+        emailVerification: emailPolicy?.enabled ? {
+          provider: "truelist", status: "pending", fieldKey: emailPolicy.fieldKey,
+          checkedAt: null, reason: "awaiting_check", deliveryHeld: false,
+          blockInvalid: emailPolicy.blockInvalid, policyRevision: emailPolicy.revision, dispatched: false,
+        } : null,
         rawBody: record.rawBody,
         rawContentType: record.rawContentType,
         submittedAt: record.submittedAt,

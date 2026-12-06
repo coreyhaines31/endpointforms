@@ -25,6 +25,10 @@ mode is the enemy in the positioning spine wearing our own logo.
 
 ## The payload
 
+Optional Truelist checks run before forwarding. Invalid-only holds keep the lead in
+the inbox; other results forward with `submission.emailVerification` metadata.
+See [email verification](34-email-verification.md) for setup and recovery behavior.
+
 `POST`, `content-type: application/json`.
 
 ```json

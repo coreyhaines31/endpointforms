@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 
-import { sweepDueRetries, type DispatchOptions } from "./dispatch.ts";
+import { sweepDueRetries, sweepPendingEmailDeliveries, type DispatchOptions } from "./dispatch.ts";
 import { reapStaleAttempts, workspacesWithDeliveryWork } from "./store.ts";
 
 /**
@@ -155,6 +155,14 @@ export async function runSweep(options: DispatchOptions = {}): Promise<SweepSumm
     summary.delivered += result.delivered;
     summary.failed += result.failed;
     summary.skipped += result.skipped;
+    try {
+      const pending = await sweepPendingEmailDeliveries(workspaceId, { ...options, now, limit: 2 });
+      summary.delivered += pending.delivered;
+      summary.failed += pending.failed;
+      summary.skipped += pending.skipped;
+    } catch {
+      console.error(`[destinations] email verification recovery failed for workspace ${workspaceId}`);
+    }
   }
 
   return summary;

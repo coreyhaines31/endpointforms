@@ -13,6 +13,7 @@ import {
   submissions,
 } from "../../db/schema.ts";
 import { readStoredDocument } from "../schema/format.ts";
+import { emailDeliveryWorkspaces } from "../email-verification/delivery.ts";
 import { redactConfig } from "./config.ts";
 import { decideRetry } from "./retry.ts";
 import type {
@@ -928,7 +929,8 @@ export async function workspacesWithDeliveryWork(
     )
     .limit(options.limit ?? 200);
 
-  return rows.map((row) => row.workspaceId);
+  const pendingEmailWorkspaces = await emailDeliveryWorkspaces(now, options.limit ?? 200);
+  return [...new Set([...rows.map((row) => row.workspaceId), ...pendingEmailWorkspaces])];
 }
 
 /**
