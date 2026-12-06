@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { sqlClient, unsafeDb } from "../src/db/client.ts";
 import { newId } from "../src/db/ids.ts";
@@ -22,6 +23,7 @@ import { getEndpoint, updateEndpoint } from "../src/lib/api/endpoints.ts";
 const workspaceId = newId();
 const otherWorkspaceId = newId();
 const ownerId = newId();
+process.env.DESTINATION_SECRETS_KEY ??= randomBytes(32).toString("base64");
 let checks = 0;
 const sent: Record<string, unknown>[] = [];
 let providerState = "ok";
