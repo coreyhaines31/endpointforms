@@ -27,7 +27,7 @@ export default function PrivacyPage() {
   return (
     <main className="flex flex-1 flex-col pb-[clamp(4rem,9vw,7rem)]">
       <PageHeader
-        eyebrow="Legal · Last updated 2026-12-04"
+        eyebrow="Legal · Last updated 2026-12-06"
         title="Privacy"
         lead={
           <>
@@ -59,6 +59,24 @@ export default function PrivacyPage() {
             We use this to run your account and to send you the emails the product needs to
             send: sign-in codes, invitations and notifications you set up. Not a newsletter,
             and never anything you have not asked for.
+          </p>
+
+          <h2>If you connect an AI assistant</h2>
+          <p>
+            Connecting an assistant gives it the permissions you approve for one workspace
+            you own. It can receive form definitions and statistics, and create or change
+            forms when you request that. Reading or exporting submitted lead details needs
+            separate permission and can share personal information with the assistant’s
+            provider. That provider handles the conversation under its own privacy policy.
+          </p>
+          <p>
+            We store the app’s client metadata, the workspace, who approved the connection,
+            its permissions and expiry, and hashes of its access credentials. The consent
+            window uses a temporary, host-only cookie and does not run marketing analytics.
+            Connections last up to 30 days; inactivity can end them sooner. Workspace owners
+            can disconnect an app in settings to stop its next request. Disconnecting cannot
+            remove information already shared in a conversation. Expiry stops access; it
+            does not automatically erase the stored connection record.
           </p>
 
           <h2>If you filled in a form that runs on Endpoint Forms</h2>
@@ -96,7 +114,9 @@ export default function PrivacyPage() {
             (the Postgres database, which also holds uploaded files), and PostShiba (sending
             email). Google is involved only if you connect a Google Sheet, and Slack only if
             you add a Slack destination. Google sign-in is not switched on yet; when it is,
-            Google will also be involved for people who sign in with it. Destinations you
+            Google will also be involved for people who sign in with it. If you connect an
+            AI assistant, its provider receives the tool arguments and results for your
+            requested actions, within the permissions you approved. Destinations you
             configure
             receive your submissions because you told us to send them there. If we add a
             company to this list, this page changes before it does.
@@ -196,7 +216,8 @@ export default function PrivacyPage() {
           <h2>Changes to this page</h2>
           <p>
             When this changes we will update the date at the top and say what changed rather
-            than silently swapping the text. On 2026-12-04 we added Headstream and its cookie,
+            than silently swapping the text. On 2026-12-06 we added how AI assistant
+            connections handle permissions, credentials and shared data. On 2026-12-04 we added Headstream and its cookie,
             partial answers on multi-step forms, referrer and ad click ids, the 90-day limit on
             attached files and how deletion really works, and noted that Google sign-in is not
             switched on yet. The 2026-12-03 version replaced the one
