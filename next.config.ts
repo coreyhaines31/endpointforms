@@ -15,6 +15,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/connect/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "X-Frame-Options", value: "DENY" },
+        ],
+      },
+      {
         // The hosted form only. A stepped form carries its partial key in the
         // query string — `?p=<144 bits>` — and whoever holds that key can read
         // back the answers it names. They are the visitor's own answers, which
