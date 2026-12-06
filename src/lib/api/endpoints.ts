@@ -4,6 +4,8 @@ import { z } from "zod";
 import { unsafeDb } from "../../db/client.ts";
 import { users, workspaces } from "../../db/schema.ts";
 import { endpointUrl } from "../workspaces/endpoint-url.ts";
+import { emailPolicyInput, getEmailSettings, saveEmailSettings } from "../email-verification/settings.ts";
+import type { EmailVerificationSettings } from "../email-verification/types.ts";
 import {
   createEndpoint as createEndpointRow,
   getEndpointByPublicId,
@@ -24,6 +26,7 @@ import {
 
 /** An endpoint as every surface returns it. */
 export type ApiEndpoint = {
+  email_verification?: EmailVerificationSettings;
   id: string;
   name: string;
   /** Archived endpoints refuse new submissions and keep every one they have. */
@@ -104,7 +107,8 @@ export async function loadEndpoint(ctx: ApiContext, id: unknown) {
 
 export async function getEndpoint(ctx: ApiContext, id: unknown): Promise<ApiEndpoint> {
   requireApiScope(ctx, "endpoints:read");
-  return toApiEndpoint(ctx, await loadEndpoint(ctx, id));
+  const row = await loadEndpoint(ctx, id);
+  return { ...toApiEndpoint(ctx, row), email_verification: await getEmailSettings(ctx.caller.workspaceId, row.id) };
 }
 
 const nameSchema = z.string().trim().min(1, "name must not be empty").max(120, "name must be at most 120 characters");
@@ -147,9 +151,9 @@ export async function createEndpoint(ctx: ApiContext, input: unknown): Promise<C
 }
 
 const updateSchema = z
-  .strictObject({ name: nameSchema.optional(), archived: z.boolean().optional() })
-  .refine((value) => value.name !== undefined || value.archived !== undefined, {
-    message: "send at least one of name or archived",
+  .strictObject({ name: nameSchema.optional(), archived: z.boolean().optional(), email_verification: emailPolicyInput.optional() })
+  .refine((value) => value.name !== undefined || value.archived !== undefined || value.email_verification !== undefined, {
+    message: "send at least one of name, archived or email_verification",
   });
 
 export async function updateEndpoint(ctx: ApiContext, id: unknown, input: unknown): Promise<ApiEndpoint> {
@@ -157,10 +161,14 @@ export async function updateEndpoint(ctx: ApiContext, id: unknown, input: unknow
   const patch = parse(updateSchema, input ?? {});
   const row = await loadEndpoint(ctx, id);
 
+  if (patch.email_verification !== undefined) {
+    try { await saveEmailSettings(ctx.caller.workspaceId, row.publicId, patch.email_verification); }
+    catch { throw new ApiError("invalid_request", "Could not save verification. Enabling it requires a Truelist API key."); }
+  }
   if (patch.name !== undefined) await renameEndpointByPublicId(ctx.caller.workspaceId, row.publicId, patch.name);
   if (patch.archived !== undefined) await setEndpointArchived(ctx.caller.workspaceId, row.publicId, patch.archived);
 
-  return toApiEndpoint(ctx, await loadEndpoint(ctx, row.publicId));
+  return { ...toApiEndpoint(ctx, await loadEndpoint(ctx, row.publicId)), email_verification: await getEmailSettings(ctx.caller.workspaceId, row.id) };
 }
 
 /**

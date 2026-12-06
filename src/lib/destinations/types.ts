@@ -1,5 +1,6 @@
 import type { destinationKind } from "../../db/schema.ts";
 import type { OriginReason, OriginState } from "../origin/types.ts";
+import type { EmailVerification } from "../email-verification/types.ts";
 
 /**
  * The shapes the delivery engine passes around.
@@ -67,6 +68,7 @@ export type SubmissionPayload = {
     verdictCurrency: string | null;
     /** The customer's own fields, exactly as stored. */
     values: Record<string, unknown>;
+    emailVerification?: EmailVerification | null;
     attribution: {
       utmSource: string | null;
       utmMedium: string | null;
@@ -83,6 +85,7 @@ export type SubmissionPayload = {
 
 /** Everything the payload builder needs, read from a submission row. */
 export type PayloadSource = {
+  emailVerification?: EmailVerification | null;
   endpointPublicId: string;
   endpointName: string;
   submissionPublicId: string;

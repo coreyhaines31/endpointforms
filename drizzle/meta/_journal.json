@@ -92,6 +92,13 @@
       "when": 1793675937667,
       "tag": "0012_account_onboarding",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796527455083,
+      "tag": "0013_email_verification",
+      "breakpoints": true
     }
   ]
 }
