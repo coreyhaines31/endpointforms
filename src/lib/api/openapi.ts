@@ -139,6 +139,7 @@ export function openApiDocument(serverUrl: string) {
               properties: {
                 name: { type: "string", minLength: 1, maxLength: 120 },
                 archived: { type: "boolean", description: "true archives (refuses new submissions); false restores." },
+                email_verification: ref("EmailVerificationInput"),
               },
             }),
           },
@@ -308,6 +309,7 @@ export function openApiDocument(serverUrl: string) {
             submit_url: { type: "string" },
             manifest_url: { type: "string" },
             dashboard_url: { type: "string" },
+            email_verification: ref("EmailVerificationSettings"),
           },
         },
         CreatedEndpoint: {
@@ -358,6 +360,7 @@ export function openApiDocument(serverUrl: string) {
             submitted_at: { type: "string", format: "date-time" },
             origin: { enum: ["human", "agent", "unverified"] },
             spam: { type: "object", properties: { state: { type: "string" }, score: { type: "integer" } } },
+            email_verification: { anyOf: [ref("EmailVerification"), { type: "null" }] },
             outcome: {
               type: "object",
               properties: { verdict: { type: "string" }, value: nullable("string"), currency: nullable("string") },
@@ -398,6 +401,19 @@ export function openApiDocument(serverUrl: string) {
               },
             },
           ],
+        },
+        EmailVerificationSettings: {
+          type: "object",
+          properties: { enabled: { type: "boolean" }, fieldKey: { type: "string" }, blockInvalid: { type: "boolean" }, hasApiKey: { type: "boolean" } },
+        },
+        EmailVerificationInput: {
+          type: "object", additionalProperties: false, required: ["enabled", "fieldKey", "blockInvalid"],
+          description: "Opt in to sending the selected field to Truelist using your account allowance. Settings affect new submissions. Invalid-only holds preserve inbox rows; other statuses forward.",
+          properties: { enabled: { type: "boolean" }, fieldKey: { type: "string", minLength: 1, maxLength: 120 }, blockInvalid: { type: "boolean" }, apiKey: { type: "string", maxLength: 512, writeOnly: true, description: "Blank or omitted keeps the saved key. Never returned." }, removeApiKey: { type: "boolean" } },
+        },
+        EmailVerification: {
+          type: "object",
+          properties: { provider: { const: "truelist" }, status: { enum: ["pending", "valid", "risky", "invalid", "disposable", "unknown"] }, fieldKey: { type: "string" }, checkedAt: nullable("string", { format: "date-time" }), reason: { type: "string" }, deliveryHeld: { type: "boolean" } },
         },
         Delivery: {
           type: "object",
