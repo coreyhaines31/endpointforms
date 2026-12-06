@@ -10,6 +10,7 @@ import {
   submissions,
 } from "../../db/schema.ts";
 import { NOWHERE_GRACE_SECONDS } from "../destinations/reach.ts";
+import { publicEmailVerification } from "../email-verification/types.ts";
 import type {
   SubmissionDetail,
   SubmissionExportRow,
@@ -185,6 +186,7 @@ function escapeLike(value: string): string {
 }
 
 const listColumns = {
+  emailVerification: submissions.emailVerification,
   publicId: submissions.publicId,
   endpointPublicId: endpoints.publicId,
   endpointName: endpoints.name,
@@ -528,6 +530,7 @@ type ListRow = {
  */
 function toListItem(row: ListRow): SubmissionListItem {
   return {
+    emailVerification: publicEmailVerification(row.emailVerification),
     publicId: String(row.publicId),
     endpointPublicId: String(row.endpointPublicId),
     endpointName: String(row.endpointName),

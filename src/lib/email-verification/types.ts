@@ -24,14 +24,16 @@ export type EmailVerificationSettings = {
   hasApiKey: boolean;
 };
 
-export function publicEmailVerification(state: EmailVerificationState | null | undefined): EmailVerification | null {
-  if (!state) return null;
+export function publicEmailVerification(value: unknown): EmailVerification | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const state = value as EmailVerificationState;
+  if (!["pending", "valid", "risky", "invalid", "disposable", "unknown"].includes(state.status) || typeof state.fieldKey !== "string") return null;
   return {
     provider: "truelist",
     status: state.status,
     fieldKey: state.fieldKey,
     checkedAt: state.checkedAt,
-    reason: state.reason,
-    deliveryHeld: state.deliveryHeld,
+    reason: ["awaiting_check", "verified", "disposable", "role_or_catch_all", "provider_unknown", "unavailable", "invalid_response", "missing_email", "settings_changed"].includes(state.reason) ? state.reason : "invalid_response",
+    deliveryHeld: state.status === "invalid" && state.deliveryHeld === true,
   };
 }
