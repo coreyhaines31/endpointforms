@@ -159,6 +159,63 @@ export const splitTestStatus = pgEnum("split_test_status", [
  */
 export const splitTestBasis = pgEnum("split_test_basis", ["exposure", "submission"]);
 
+export const oauthClients = pgTable("oauth_clients", {
+  id: uuid("id").primaryKey(),
+  clientId: text("client_id").notNull().unique(),
+  name: text("name").notNull(),
+  redirectUris: text("redirect_uris").array().notNull(),
+  metadataExpiresAt: timestamp("metadata_expires_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const oauthRequests = pgTable("oauth_requests", {
+  id: uuid("id").primaryKey(),
+  clientId: uuid("client_id").notNull().references(() => oauthClients.id, { onDelete: "cascade" }),
+  parameters: jsonb("parameters").notNull(),
+  browserHash: text("browser_hash").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  consumedAt: timestamp("consumed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("oauth_requests_client_idx").on(t.clientId), index("oauth_requests_expires_idx").on(t.expiresAt)]);
+
+export const oauthGrants = pgTable("oauth_grants", {
+  id: uuid("id").primaryKey(),
+  workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  clientId: uuid("client_id").notNull().references(() => oauthClients.id, { onDelete: "cascade" }),
+  resource: text("resource").notNull(),
+  scopes: text("scopes").array().notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  unique("oauth_grants_id_workspace_unique").on(t.id, t.workspaceId),
+  index("oauth_grants_workspace_idx").on(t.workspaceId),
+  index("oauth_grants_user_idx").on(t.userId),
+  index("oauth_grants_client_idx").on(t.clientId),
+  index("oauth_grants_expires_idx").on(t.expiresAt),
+]);
+
+export const oauthCredentials = pgTable("oauth_credentials", {
+  id: uuid("id").primaryKey(),
+  workspaceId: uuid("workspace_id").notNull(),
+  grantId: uuid("grant_id").notNull(),
+  kind: text("kind").notNull(),
+  secretHash: text("secret_hash").notNull().unique(),
+  redirectUri: text("redirect_uri"),
+  codeChallenge: text("code_challenge"),
+  scopes: text("scopes").array().notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  consumedAt: timestamp("consumed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  foreignKey({ columns: [t.grantId, t.workspaceId], foreignColumns: [oauthGrants.id, oauthGrants.workspaceId] }).onDelete("cascade"),
+  check("oauth_credentials_kind", sql`${t.kind} in ('code', 'access', 'refresh')`),
+  index("oauth_credentials_workspace_idx").on(t.workspaceId),
+  index("oauth_credentials_grant_idx").on(t.grantId),
+  index("oauth_credentials_expires_idx").on(t.expiresAt),
+]);
+
 // ---------------------------------------------------------------------------
 // Tenancy
 // ---------------------------------------------------------------------------
@@ -1432,6 +1489,8 @@ export const workspaceScopedTables = [
   splitTestExposures,
   submissionPartials,
   submissionFiles,
+  oauthGrants,
+  oauthCredentials,
 ] as const;
 
 export const workspaceScopedTableNames = [
@@ -1450,6 +1509,8 @@ export const workspaceScopedTableNames = [
   "split_test_exposures",
   "submission_partials",
   "submission_files",
+  "oauth_grants",
+  "oauth_credentials",
 ] as const;
 
 export type Workspace = typeof workspaces.$inferSelect;
