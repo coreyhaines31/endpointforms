@@ -6,16 +6,15 @@
  * interactive step, callable from `npm run db:migrate` or from a container
  * entrypoint.
  */
-import { migrate } from "drizzle-orm/postgres-js/migrator";
-
-import { sqlClient, unsafeDb } from "../src/db/client.ts";
+import { sqlClient } from "../src/db/client.ts";
 import { describeDatabase } from "../src/db/env.ts";
+import { migrateDatabase } from "./lib/migrate.mts";
 
 async function main() {
   // Says which database, so nobody discovers after the fact that they migrated
   // the wrong one. Host and database only — never the credentials.
   console.log(`migrating ${describeDatabase()}`);
-  await migrate(unsafeDb, { migrationsFolder: "./drizzle" });
+  await migrateDatabase(sqlClient, "./drizzle");
   console.log("migrations applied");
 }
 
