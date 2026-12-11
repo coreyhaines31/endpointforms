@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import { unsafeDb } from "../../db/client.ts";
 import { users, workspaces } from "../../db/schema.ts";
+import { embedSnippets, formPageUrl, type EmbedSnippet } from "../embed/snippets.ts";
+import { parseSchemaJson } from "../schema/format.ts";
 import { endpointUrl } from "../workspaces/endpoint-url.ts";
 import { emailPolicyInput, getEmailSettings, saveEmailSettings } from "../email-verification/settings.ts";
 import type { EmailVerificationSettings } from "../email-verification/types.ts";
@@ -126,11 +128,28 @@ function parse<T>(schema: z.ZodType<T>, input: unknown): T {
 
 export { parse as parseInput };
 
-const createSchema = z.strictObject({ name: nameSchema });
+const createSchema = z.strictObject({
+  name: nameSchema,
+  document: z.union([z.record(z.string(), z.unknown()), z.string()]).optional(),
+});
+
+export type CreatedForm = {
+  url: string;
+  version: number;
+  mode: "warn" | "strict";
+  snippets: EmbedSnippet[];
+};
+
+export function hostedFormLinks(ctx: ApiContext, publicId: string) {
+  const origin = new URL(endpointLinks(ctx, publicId).submit_url).origin;
+  return { url: formPageUrl(origin, publicId), snippets: embedSnippets(origin, publicId) };
+}
 
 export type CreatedEndpoint = ApiEndpoint & {
   /** The address each submission is emailed to, or null when none was set up. */
   notifies: string | null;
+  /** Present when creation included a form document. */
+  form?: CreatedForm;
 };
 
 /**
@@ -140,14 +159,29 @@ export type CreatedEndpoint = ApiEndpoint & {
  */
 export async function createEndpoint(ctx: ApiContext, input: unknown): Promise<CreatedEndpoint> {
   requireApiScope(ctx, "endpoints:write");
-  const { name } = parse(createSchema, input ?? {});
+  const { name, document } = parse(createSchema, input ?? {});
+  const parsed = document === undefined
+    ? undefined
+    : parseSchemaJson(typeof document === "string" ? document : JSON.stringify(document));
+  if (parsed && !parsed.ok) {
+    throw new ApiError("invalid_request", `The schema is not valid: ${parsed.errors.join("; ")}`, { errors: parsed.errors });
+  }
 
   const notifyEmail = ctx.caller.createdByUserId ? await userEmail(ctx.caller.createdByUserId) : null;
-  const created = await createEndpointRow(ctx.caller.workspaceId, name, { notifyEmail });
+  const created = await createEndpointRow(ctx.caller.workspaceId, name, {
+    notifyEmail,
+    ...(parsed?.ok ? { initialSchema: { document: parsed.document, createdByUserId: ctx.caller.createdByUserId } } : {}),
+  });
   const row = await getEndpointByPublicId(ctx.caller.workspaceId, created.publicId);
   if (!row) throw new Error("createEndpoint: the endpoint just created could not be read back");
 
-  return { ...toApiEndpoint(ctx, row), notifies: created.notified };
+  return {
+    ...toApiEndpoint(ctx, row),
+    notifies: created.notified,
+    ...(created.schema ? {
+      form: { ...hostedFormLinks(ctx, row.publicId), version: created.schema.version, mode: created.schema.mode },
+    } : {}),
+  };
 }
 
 const updateSchema = z

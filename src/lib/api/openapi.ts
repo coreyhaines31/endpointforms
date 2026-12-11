@@ -118,7 +118,13 @@ export function openApiDocument(serverUrl: string) {
               type: "object",
               required: ["name"],
               additionalProperties: false,
-              properties: { name: { type: "string", minLength: 1, maxLength: 120 } },
+              properties: {
+                name: { type: "string", minLength: 1, maxLength: 120 },
+                document: {
+                  description: "Optional formatVersion: 1 form schema (object or JSON text). Creates the endpoint and its active first schema atomically in warn mode; returns hosted and embed links.",
+                  oneOf: [{ type: "object", additionalProperties: true }, { type: "string" }],
+                },
+              },
             }),
           },
         ),
@@ -313,7 +319,28 @@ export function openApiDocument(serverUrl: string) {
           },
         },
         CreatedEndpoint: {
-          allOf: [ref("Endpoint"), { type: "object", properties: { notifies: nullable("string") } }],
+          allOf: [ref("Endpoint"), { type: "object", properties: {
+            notifies: nullable("string"),
+            form: {
+              type: "object",
+              required: ["url", "version", "mode", "snippets"],
+              properties: {
+                url: { type: "string", format: "uri" },
+                version: { type: "integer" },
+                mode: { type: "string", enum: ["warn", "strict"] },
+                snippets: { type: "array", items: {
+                  type: "object",
+                  properties: {
+                    id: { type: "string", enum: ["link", "iframe", "inline", "popup"] },
+                    label: { type: "string" },
+                    summary: { type: "string" },
+                    caveat: { type: "string" },
+                    code: { type: "string" },
+                  },
+                } },
+              },
+            },
+          } }],
         },
         FormSchema: {
           type: "object",

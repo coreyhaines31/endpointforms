@@ -166,6 +166,11 @@ async function main() {
     const created = await call("createEndpoint", { key: a.key, body: { name: "Demo" } });
     t("POST is a 201", created.status, 201);
     t("returning the endpoint", created.json?.data?.name, "Demo");
+    const form = await call("createEndpoint", { key: a.key, body: {
+      name: "Hosted demo", document: { formatVersion: 1, fields: [{ key: "email", type: "email", required: true }] },
+    } });
+    t("POST with a document creates a hosted form", [form.status, form.json?.data?.has_form_schema, form.json?.data?.form?.version], [201, true, 1]);
+    ok("with embed snippets", form.json?.data?.form?.snippets.some((s: { id: string }) => s.id === "inline"));
     const id = created.json?.data?.id as string;
     const listed = await call("listEndpoints", { key: a.key });
     ok("which is listed", listed.json?.data?.some((e: { id: string }) => e.id === id));

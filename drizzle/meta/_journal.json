@@ -99,6 +99,13 @@
       "when": 1796527455083,
       "tag": "0013_email_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796545909136,
+      "tag": "0014_connector_oauth",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,7 @@
 |---|---|---|
 | REST | `https://app.endpointforms.com/api/v1` — described at [`/api/v1/openapi.json`](#the-openapi-document) | Scripts, servers and integrations |
 | MCP | `POST https://app.endpointforms.com/api/mcp` | An AI agent working in a chat |
+| OAuth MCP | `POST https://app.endpointforms.com/api/mcp/connector` | A remote connector with workspace-owner consent; #177 release pending |
 | CLI | `npx endpointforms` | A terminal, CI, or an agent with a shell |
 
 All three reach endpoints, form schemas and submissions through **one typed core** in `src/lib/api/`. REST and MCP call it directly, and the CLI calls REST. That core decides which workspace, which rows and which scopes apply. Authenticating the key happens one step earlier, in `src/lib/account/auth.ts`: it checks the key is valid and not revoked, and that its creator is still an owner. Signing up and minting keys (`start_signup`, `verify_signup`, `create_api_key`) stay MCP-only and live in `src/lib/account/`.
@@ -16,7 +17,7 @@ Everything here was read from the implementation and is pinned by tests. `tests/
 
 ## Authentication and scopes
 
-Every surface uses the same workspace API key, `efv2.<id>.<secret>`. Send it as `Authorization: Bearer <key>`, or as `X-Api-Key`.
+REST, CLI and the legacy account MCP use a workspace API key, `efv2.<id>.<secret>`. Send it as `Authorization: Bearer <key>`, or as `X-Api-Key`. The new OAuth connector accepts only its audience-bound OAuth bearer credentials and grants a subset of these permissions; see [the connector guide](./34-chat-connector.md). OAuth credentials do not authenticate to REST or the legacy account MCP.
 
 There are three ways to get a key:
 
@@ -55,7 +56,7 @@ The `submissions:*` scopes are separate from the endpoint scopes because submiss
 |---|---|---|---|
 | `GET` | `/me` | any | The key's workspace and scopes |
 | `GET` | `/endpoints` | `endpoints:read` | Every endpoint, archived ones included and marked |
-| `POST` | `/endpoints` `{"name"}` | `endpoints:write` | `201` and the new endpoint |
+| `POST` | `/endpoints` `{"name", "document"?}` | `endpoints:write` | `201` and the endpoint, plus `form` links/snippets when a document was supplied |
 | `GET` | `/endpoints/{id}` | `endpoints:read` | One endpoint |
 | `PATCH` | `/endpoints/{id}` `{"name"?, "archived"?}` | `endpoints:write` | Renamed, archived or restored |
 | `DELETE` | `/endpoints/{id}` | `endpoints:write` | Archives it (see below) |
@@ -84,6 +85,8 @@ curl "https://app.endpointforms.com/api/v1/submissions?verdict=awaiting&limit=20
 `DELETE` **archives** an endpoint, which is the only delete the data model has. An archived endpoint refuses new submissions with a `410` and keeps every submission it has. `PATCH {"archived": false}` restores it. The rename and archive settings are the endpoint's only settings. Spam policy and destinations are managed in the app.
 
 `POST` sends the new endpoint's notifications to the email of **the person who created the key**. That address is read from the key, never from the request.
+
+With `document`, creation validates the same schema format as `PUT /endpoints/{id}/form` and writes the endpoint, notification and first active schema in one transaction. The schema starts in warn mode. The response adds `form: { url, version, mode, snippets }`, with link, inline, iframe and popup snippets. Invalid documents create nothing. Creation is not idempotent; check the endpoint list before retrying after a lost response.
 
 ### Form schema
 
@@ -127,6 +130,7 @@ The account server ([`docs/32`](./32-agent-onboarding.md)) gained these tools, a
 
 | Tool | Scope | Notes |
 |---|---|---|
+| `create_form(name, document)` | `endpoints:write` | Atomic configured form; hosted URL and four embed modes |
 | `get_endpoint(endpoint_id)` | `endpoints:read` | |
 | `update_endpoint(endpoint_id, name?, archived?, confirm?)` | `endpoints:write` | Archiving needs `confirm: true` |
 | `delete_endpoint(endpoint_id, confirm?)` | `endpoints:write` | Archives; needs `confirm: true` |
@@ -149,6 +153,7 @@ The package lives in `packages/cli`. It has no runtime dependencies and needs No
 ```sh
 npx endpointforms login                       # code by email, or --key efv2…
 npx endpointforms endpoints ls
+npx endpointforms endpoints create "Demo request" --schema schema.json
 npx endpointforms submissions ls --verdict awaiting --all --json
 npx endpointforms submissions export --format csv --output leads.csv
 npx endpointforms form get <endpoint-id> > schema.json

@@ -44,7 +44,7 @@ export type HostDecision =
 type Surface = "site" | "app" | "render";
 type PathClass = "form" | "app" | "anywhere" | "marketing";
 
-const APP_PATHS = ["/app", "/login", "/signup"];
+const APP_PATHS = ["/app", "/login", "/signup", "/connect"];
 
 export function decideHost(
   hostHeader: string | null,
@@ -101,7 +101,7 @@ function surfaceOf(host: string | null, config: HostConfig): Surface | null {
 function classify(pathname: string): PathClass {
   if (pathname === "/embed.js" || isUnder(pathname, "/f")) return "form";
   if (APP_PATHS.some((prefix) => isUnder(pathname, prefix))) return "app";
-  if (isUnder(pathname, "/e") || isUnder(pathname, "/api") || isUnder(pathname, "/_next")) {
+  if (isUnder(pathname, "/e") || isUnder(pathname, "/api") || isUnder(pathname, "/_next") || isUnder(pathname, "/.well-known")) {
     return "anywhere";
   }
   // A file in `public/` or a metadata route like `/robots.txt`. Checked on the
