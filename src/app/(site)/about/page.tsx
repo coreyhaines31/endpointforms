@@ -68,20 +68,24 @@ export default function AboutPage() {
         <Prose>
           <h2>Who</h2>
           <p>
-            I’m Corey Haines. I live in San Diego. I run{" "}
+            I’m Corey Haines. I run{" "}
             <TextLink href="https://conversionfactory.co" external>
               Conversion Factory
             </TextLink>
-            , a marketing agency, and{" "}
+            , a marketing agency for B2B SaaS companies, and I write{" "}
             <TextLink href="https://www.swipefiles.com" external>
               Swipe Files
             </TextLink>
-            . Most of what I do professionally is look closely at other people’s funnels, and
-            the rest of it is{" "}
-            <TextLink href="https://corey.co" external>
-              writing about marketing
-            </TextLink>
-            .
+            , a newsletter where I break down real-world marketing strategies. I spent years as a
+            marketer before I learned to code, and now I build software too, like Endpoint Forms.
+            You can read more about me at{" "}
+            <TextLink href="https://corey.co/">corey.co</TextLink>, along with{" "}
+            <TextLink href="https://corey.co/projects">everything I’ve built</TextLink>.
+          </p>
+          <p>
+            Building marketing tools is my passion now. For a long time, most marketing tools
+            were built by people who aren’t marketers, and they don’t understand marketing the
+            same way. I’m building the marketing tools I wish I had.
           </p>
 
           <h2>Why this</h2>
