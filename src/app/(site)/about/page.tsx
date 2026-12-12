@@ -114,6 +114,20 @@ export default function AboutPage() {
             are the roadmap, including the ones where I’m wrong. If you think a premise here
             is bad, the argument is a better place to have it than a review site.
           </p>
+
+          <h2>More from Corey</h2>
+          <p>
+            I build software products on the side because I can’t help myself. A few that sit
+            close to this one:{" "}
+            <TextLink href="https://tracerkit.com/">TracerKit</TextLink> for tag management
+            with verification,{" "}
+            <TextLink href="https://headstream.app/">Headstream</TextLink> for revenue
+            attribution, and{" "}
+            <TextLink href="https://partnertide.com/">PartnerTide</TextLink> for affiliate and
+            referral programs. You can read more about me at{" "}
+            <TextLink href="https://corey.co/">corey.co</TextLink> or see{" "}
+            <TextLink href="https://corey.co/projects">everything I’m working on</TextLink>.
+          </p>
         </Prose>
       </Container>
 
