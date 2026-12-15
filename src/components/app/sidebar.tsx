@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { ChevronUp, CircleUser, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 
 import { signOutAction } from "@/actions/auth";
 import { LogoMark } from "@/components/logo";
@@ -84,6 +84,9 @@ export function AppSidebar({
   const pathname = usePathname();
   const slug = activeSlugFrom(pathname);
   const [open, setOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profile = useRef<HTMLDivElement>(null);
+  const profileButton = useRef<HTMLButtonElement>(null);
   const openButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
 
@@ -95,21 +98,40 @@ export function AppSidebar({
   if (pathname !== renderedPath) {
     setRenderedPath(pathname);
     setOpen(false);
+    setProfileOpen(false);
   }
 
   useEffect(() => {
-    if (!open) return;
-    closeButton.current?.focus();
+    if (open) closeButton.current?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open && !profileOpen) return;
+
+    function dismissOutside(event: Event) {
+      if (!profile.current?.contains(event.target as Node)) setProfileOpen(false);
+    }
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
+      if (profileOpen) {
+        setProfileOpen(false);
+        profileButton.current?.focus();
+        return;
+      }
       setOpen(false);
       openButton.current?.focus();
     }
 
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+    document.addEventListener("pointerdown", dismissOutside, true);
+    document.addEventListener("focusin", dismissOutside);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", dismissOutside, true);
+      document.removeEventListener("focusin", dismissOutside);
+    };
+  }, [open, profileOpen]);
 
   const active = workspaces.find((workspace) => workspace.slug === slug);
 
@@ -230,7 +252,7 @@ export function AppSidebar({
           )}
         </nav>
 
-        <div className="shrink-0 border-t border-border px-3 py-3 lg:group-data-[nav=collapsed]/app:px-2">
+        <div className="relative shrink-0 border-t border-border px-3 py-3 lg:group-data-[nav=collapsed]/app:px-2">
           <p
             title={user.email}
             className="truncate text-sm text-muted-foreground lg:group-data-[nav=collapsed]/app:sr-only"
@@ -240,19 +262,28 @@ export function AppSidebar({
 
           <div className="mt-2 flex items-center gap-2 lg:group-data-[nav=collapsed]/app:mt-0 lg:group-data-[nav=collapsed]/app:flex-col">
             <ThemeToggle />
-            <form
-              action={signOutAction}
-              className="lg:group-data-[nav=collapsed]/app:flex lg:group-data-[nav=collapsed]/app:justify-center"
-            >
+            <div ref={profile}>
               <button
-                type="submit"
-                title="Sign out"
+                ref={profileButton}
+                type="button"
+                title="Profile"
+                aria-expanded={profileOpen}
+                onClick={() => setProfileOpen(!profileOpen)}
                 className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-2.5 text-sm text-muted-foreground transition-colors hover:border-border-control hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:group-data-[nav=collapsed]/app:size-9 lg:group-data-[nav=collapsed]/app:justify-center lg:group-data-[nav=collapsed]/app:px-0"
               >
-                <LogOut className="size-4 shrink-0" aria-hidden="true" />
-                <span className="lg:group-data-[nav=collapsed]/app:sr-only">Sign out</span>
+                <CircleUser className="size-4 shrink-0" aria-hidden="true" />
+                <span className="lg:group-data-[nav=collapsed]/app:sr-only">Profile</span>
+                <ChevronUp className="size-3 lg:group-data-[nav=collapsed]/app:hidden" aria-hidden="true" />
               </button>
-            </form>
+              {profileOpen && (
+                <form action={signOutAction} className="absolute bottom-full left-3 z-50 mb-1 w-40 rounded-lg border border-border bg-popover p-1 shadow-lg">
+                  <button type="submit" className="flex min-h-11 w-full items-center gap-2 rounded-md px-2.5 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring">
+                    <LogOut className="size-4" aria-hidden="true" />
+                    Sign out
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
         </div>
       </aside>
