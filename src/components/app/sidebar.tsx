@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronUp, CircleUser, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { ChevronUp, CircleUser, LogOut, Menu, PanelLeftClose, PanelLeftOpen, UserRoundPen, X } from "lucide-react";
 
 import { signOutAction } from "@/actions/auth";
+import { updateProfile } from "@/actions/profile";
+import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WorkspaceNav, WorkspaceSwitcher, activeSlugFrom } from "@/components/app/nav";
@@ -87,6 +89,8 @@ export function AppSidebar({
   const [profileOpen, setProfileOpen] = useState(false);
   const profile = useRef<HTMLDivElement>(null);
   const profileButton = useRef<HTMLButtonElement>(null);
+  const settings = useRef<HTMLDialogElement>(null);
+  const [error, setError] = useState<string | null>(null);
   const openButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
 
@@ -113,7 +117,7 @@ export function AppSidebar({
     }
 
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || settings.current?.open) return;
       if (profileOpen) {
         setProfileOpen(false);
         profileButton.current?.focus();
@@ -253,30 +257,38 @@ export function AppSidebar({
         </nav>
 
         <div className="relative shrink-0 border-t border-border px-3 py-3 lg:group-data-[nav=collapsed]/app:px-2">
-          <p
-            title={user.email}
-            className="truncate text-sm text-muted-foreground lg:group-data-[nav=collapsed]/app:sr-only"
-          >
-            {user.email}
-          </p>
-
-          <div className="mt-2 flex items-center gap-2 lg:group-data-[nav=collapsed]/app:mt-0 lg:group-data-[nav=collapsed]/app:flex-col">
+          <div className="flex items-center gap-2 lg:group-data-[nav=collapsed]/app:flex-col">
             <ThemeToggle />
-            <div ref={profile}>
+            <div ref={profile} className="min-w-0 flex-1">
               <button
                 ref={profileButton}
                 type="button"
-                title="Profile"
+                title={user.email}
                 aria-expanded={profileOpen}
                 onClick={() => setProfileOpen(!profileOpen)}
-                className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-2.5 text-sm text-muted-foreground transition-colors hover:border-border-control hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:group-data-[nav=collapsed]/app:size-9 lg:group-data-[nav=collapsed]/app:justify-center lg:group-data-[nav=collapsed]/app:px-0"
+                className="flex h-11 w-full items-center gap-1 rounded-md border border-border px-2 text-xs text-muted-foreground transition-colors hover:border-border-control hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:h-9 lg:group-data-[nav=collapsed]/app:size-9 lg:group-data-[nav=collapsed]/app:justify-center lg:group-data-[nav=collapsed]/app:px-0"
               >
-                <CircleUser className="size-4 shrink-0" aria-hidden="true" />
-                <span className="lg:group-data-[nav=collapsed]/app:sr-only">Profile</span>
-                <ChevronUp className="size-3 lg:group-data-[nav=collapsed]/app:hidden" aria-hidden="true" />
+                <CircleUser className="hidden size-4 lg:group-data-[nav=collapsed]/app:block" aria-hidden="true" />
+                <span className="truncate lg:group-data-[nav=collapsed]/app:sr-only">{user.email}</span>
+                <ChevronUp className="ml-auto size-3 shrink-0 lg:group-data-[nav=collapsed]/app:hidden" aria-hidden="true" />
               </button>
               {profileOpen && (
-                <form action={signOutAction} className="absolute bottom-full left-3 z-50 mb-1 w-40 rounded-lg border border-border bg-popover p-1 shadow-lg">
+                <form action={signOutAction} className="absolute bottom-full left-3 z-50 mb-1 max-h-[calc(100dvh-8rem)] w-56 overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-lg">
+                  <div className="border-b border-border px-2.5 py-2 text-sm font-semibold wrap-anywhere">
+                    {user.name}
+                    <span className="block text-xs font-normal text-muted-foreground">{user.email}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      setError(null);
+                      settings.current?.showModal();
+                    }}
+                    className="flex min-h-11 w-full items-center gap-2 rounded-md px-2.5 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    <UserRoundPen className="size-4" aria-hidden="true" /> Profile settings
+                  </button>
                   <button type="submit" className="flex min-h-11 w-full items-center gap-2 rounded-md px-2.5 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring">
                     <LogOut className="size-4" aria-hidden="true" />
                     Sign out
@@ -287,6 +299,33 @@ export function AppSidebar({
           </div>
         </div>
       </aside>
+      <dialog
+        ref={settings}
+        aria-labelledby="profile-title"
+        className="m-auto w-sm rounded-lg border border-border bg-card p-6 text-foreground shadow-lg backdrop:bg-black/40"
+        onClose={() => {
+          settings.current?.querySelector("form")?.reset();
+          profileButton.current?.focus();
+        }}
+      >
+        <h2 id="profile-title" className="text-lg font-semibold">Profile settings</h2>
+        <p className="mt-1 text-sm wrap-anywhere text-muted-foreground">{user.email}</p>
+        <form className="mt-5 space-y-4" action={async (form) => {
+          const message = await updateProfile(form);
+          if (message) setError(message);
+          else settings.current?.close();
+        }}>
+          <label className="block text-sm font-medium">
+            Display name
+            <input key={user.name} name="name" autoComplete="name" required maxLength={100} pattern=".*\S.*" defaultValue={user.name ?? ""} className="mt-1 block h-10 w-full rounded-md border border-border-control bg-background px-3" />
+          </label>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => settings.current?.close()}>Cancel</Button>
+            <Button type="submit">Save changes</Button>
+          </div>
+        </form>
+      </dialog>
     </>
   );
 }

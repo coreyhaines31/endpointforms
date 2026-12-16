@@ -192,6 +192,13 @@ export async function setPassword(userId: string, password: string): Promise<Pas
 
 export type PasswordCheckResult = { ok: true } | { ok: false; message: string };
 
+export async function setDisplayName(userId: string, name: string) {
+  await unsafeDb
+    .update(users)
+    .set({ name, updatedAt: new Date() })
+    .where(eq(users.id, userId));
+}
+
 /**
  * Lower-cased and trimmed.
  *
