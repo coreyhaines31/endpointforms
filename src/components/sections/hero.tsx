@@ -38,7 +38,7 @@ export function Hero() {
           and it tells you when a sync breaks instead of failing quietly.
         </p>
 
-        <SignupCta className="mt-10" demo />
+        <SignupCta className="mt-10" demo selfHost={false} />
       </Container>
 
       <Container className="mt-[clamp(3rem,6vw,4.5rem)]">
