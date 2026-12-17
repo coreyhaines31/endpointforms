@@ -126,6 +126,7 @@ async function main() {
         "whoami",
         "list_endpoints",
         "create_endpoint",
+        "create_form",
         "get_install_snippet",
         "get_endpoint",
         "update_endpoint",
@@ -235,6 +236,30 @@ async function main() {
     t("and gives the Manifest URL", snippet.structuredContent.endpoint.manifest_url, `https://acme-onboarding.forms.test/e/${endpointId}/mcp`);
   }
 
+  let hostedFormId = "";
+  console.log("\ncreate a configured form in one call");
+  {
+    const document = { formatVersion: 1, name: "Project enquiry", fields: [
+      { key: "email", label: "Work email", type: "email", required: true },
+      { key: "budget", label: "Budget", type: "number" },
+    ] };
+    t("form creation needs a key", (await call("create_form", { name: "No", document })).structuredContent.code, "unauthorized");
+    t("a document is required", (await call("create_form", { name: "No" }, key)).structuredContent.code, "invalid_arguments");
+    t("invalid fields are refused", (await call("create_form", { name: "No", document: { fields: [{ key: "x", type: "nope" }] } }, key)).structuredContent.code, "invalid_arguments");
+    const writer = (await call("create_api_key", { label: "Form writer", scopes: ["endpoints:write"] }, key)).structuredContent.api_key;
+    const created = await call("create_form", { name: "Project enquiry", document }, writer);
+    t("a write-only key can create the whole form", created.isError, false);
+    hostedFormId = created.structuredContent.endpoint.id;
+    t("the schema is active immediately", created.structuredContent.endpoint.has_form_schema, true);
+    t("its hosted URL is in the owner's workspace", created.structuredContent.form.url, `https://acme-onboarding.forms.test/f/${hostedFormId}`);
+    t("creation returns all four embed modes", created.structuredContent.form.snippets.map((s: { id: string }) => s.id), ["link", "iframe", "inline", "popup"]);
+    t("the fields round-trip through MCP", (await call("get_form_schema", { endpoint_id: hostedFormId }, key)).structuredContent.schema.document.fields.map((f: { key: string }) => f.key), ["email", "budget"]);
+    const installed = await call("get_install_snippet", { endpoint_id: hostedFormId }, key);
+    t("the embeds can be retrieved later", installed.structuredContent.form.url, created.structuredContent.form.url);
+    t("it cannot redirect notifications to an argument", (await call("create_form", { name: "Hijack", document, email: "attacker@evil.test" }, key)).structuredContent.code, "invalid_arguments");
+    t("and cannot select another workspace", (await call("create_form", { name: "Hijack", document, workspace: "other" }, key)).structuredContent.code, "invalid_arguments");
+  }
+
   console.log("\nsubmissions, forms and endpoint management");
   {
     const list = await call("list_submissions", {}, key);
@@ -296,6 +321,7 @@ async function main() {
     const crmKey = crm.structuredContent.api_key;
     t("which records outcomes", (await authenticateKey(crmKey)).slug, "acme-onboarding");
     t("but cannot create endpoints", (await call("create_endpoint", { name: "Nope" }, crmKey)).structuredContent.code, "unauthorized");
+    t("or create hosted forms", (await call("create_form", { name: "Nope", document: { fields: [] } }, crmKey)).structuredContent.code, "unauthorized");
     t("or mint keys", (await call("create_api_key", { label: "ladder", scopes: ["keys:write"] }, crmKey)).structuredContent.code, "unauthorized");
     t("or read submissions", (await call("list_submissions", {}, crmKey)).structuredContent.code, "unauthorized");
 
@@ -326,6 +352,7 @@ async function main() {
     ok("a second company signs up", typeof otherKey === "string");
 
     t("their key cannot see the first company's endpoint", (await call("get_install_snippet", { endpoint_id: endpointId }, otherKey)).structuredContent.code, "not_found");
+    t("nor its hosted-form snippet", (await call("get_install_snippet", { endpoint_id: hostedFormId }, otherKey)).structuredContent.code, "not_found");
     t("positive control: the owner's key can", (await call("get_install_snippet", { endpoint_id: endpointId }, key)).isError, false);
     t("and their list is their own", (await call("list_endpoints", {}, otherKey)).structuredContent.endpoints, []);
     for (const [tool, args] of [

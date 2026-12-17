@@ -2,6 +2,8 @@
 
 **Planned and built 2026-11-02.** Issue #128. Depends on #129 (PostShiba mail).
 
+**#177 update:** `create_form(name, document)` now creates a configured hosted form and returns its URL and four embed modes atomically. An OAuth connector is implemented at `/api/mcp/connector` for browser consent instead of sharing credentials in chat. Its production verification and listings remain pending; see [the connector guide](./34-chat-connector.md). The email-code/API-key flow below remains the programmatic alternative.
+
 ## The goal
 
 Someone in Claude, ChatGPT or Cursor says "I need a contact form endpoint for acme.com". A minute
@@ -48,6 +50,7 @@ stateless JSON-RPC over HTTP, the same transport as the per-endpoint Manifest se
 | `whoami` | key | The key's workspace and scopes |
 | `list_endpoints` | `endpoints:read` | Endpoints with their submit URLs |
 | `create_endpoint(name)` | `endpoints:write` | A new endpoint, the HTML to paste, and an owner notification |
+| `create_form(name, document)` | `endpoints:write` | Endpoint and first schema in one transaction; hosted URL, configured embed snippets and owner notification |
 | `get_install_snippet(endpoint_id)` | `endpoints:read` | HTML, curl test, Manifest URL |
 | `create_api_key(label, scopes?)` | `keys:write` | Another key, by default `outcomes:write` only — for a CRM |
 
@@ -157,8 +160,7 @@ submission, then sign in to `/login` in a browser with a code as the account the
 
 1. **Company-domain matching.** When `dana@acme.com` signs up and an `acme.com` workspace allows
    domain join, offer `request_access` instead of a new workspace.
-2. **OAuth 2.1** for Claude.ai and ChatGPT connectors, which expect it. That path opens one
-   consent window, so the email code stays the no-browser route.
+2. **Release and verify OAuth** for Claude.ai and ChatGPT connectors (#177). The implementation opens a consent window; the email-code API remains the no-browser route. [Release checks and directory packet](./34-chat-connector.md).
 3. **Submission and outcome tools** on the account server: `list_submissions`, `record_outcome`.
 4. **Copy.** Do not claim "set it up from your AI chat" publicly until it has been run end to end
    from a real chat client against production.
