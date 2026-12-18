@@ -279,6 +279,25 @@
 }
 
 @layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .workspace-link > svg:first-of-type {
+      transition: scale 160ms ease-out, rotate 160ms ease-out;
+    }
+
+    @media (hover: hover) {
+      .workspace-link:hover > svg:first-of-type {
+        scale: 1.12;
+        rotate: -6deg;
+      }
+    }
+
+    .workspace-link:active > svg:first-of-type {
+      scale: 0.9;
+      rotate: 6deg;
+      transition-duration: 60ms;
+    }
+  }
+
   /* A Signal fill on a light background is only 1.26:1 against the page.
      The hairline is not decoration — it is what makes the control's
      boundary perceivable. Never ship a Signal fill without it in light mode. */
