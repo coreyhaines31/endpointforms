@@ -269,6 +269,17 @@ async function main() {
     const made = JSON.parse(created.out);
     t("create makes one", [created.code, made.name], [0, "Demo request"]);
     t("get reads it back", JSON.parse((await cli(["endpoints", "get", made.id, "--json"])).out).name, "Demo request");
+    const document = JSON.stringify({ formatVersion: 1, fields: [{ key: "email", label: "Work email", type: "email", required: true }] });
+    const formCreated = await cli(["endpoints", "create", "Hosted demo", "--schema", "-", "--json"], { stdin: document });
+    const formData = JSON.parse(formCreated.out);
+    t("create --schema makes a hosted form", [formCreated.code, formData.has_form_schema, formData.form.version], [0, true, 1]);
+    ok("with a hosted URL and embeds", formData.form.url.endsWith(`/f/${formData.id}`) && formData.form.snippets.length === 4);
+    t("the declared fields are live", JSON.parse((await cli(["form", "get", formData.id])).out).fields[0].key, "email");
+    const source = join(configDir, "create-form.json");
+    await writeFile(source, document);
+    const humanForm = await cli(["endpoints", "create", "Another hosted demo", "--schema", source]);
+    ok("file input returns human-readable embed code", humanForm.code === 0 && humanForm.out.includes("data-endpoint-form=") && humanForm.out.includes("Hosted form:"));
+    t("invalid creation JSON is a usage error", (await cli(["endpoints", "create", "Invalid", "--schema", "-"], { stdin: "{bad" })).code, 2);
     const other = await cli(["endpoints", "get", b.endpointPublicId, "--json"]);
     t("another workspace's endpoint is not found (exit 1)", [other.code, JSON.parse(other.err).error.code], [1, "not_found"]);
     t(

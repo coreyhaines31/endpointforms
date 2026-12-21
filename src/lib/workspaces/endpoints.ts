@@ -6,6 +6,8 @@ import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { newEndpointPublicId, newId, withWorkspace } from "../../db/index.ts";
 import { destinations, endpoints, submissions } from "../../db/schema.ts";
 import { buildDefaultNotification } from "../destinations/notify.ts";
+import type { FormSchemaDocument } from "../schema/format.ts";
+import { publishSchemaInWorkspace, type PublishedSchema } from "../schema/store.ts";
 import type { EndpointDetail, EndpointListItem } from "./types.ts";
 
 /**
@@ -143,8 +145,11 @@ export async function getEndpointByPublicId(
 export async function createEndpoint(
   workspaceId: string,
   name: string,
-  options: { notifyEmail?: string | null } = {},
-): Promise<{ publicId: string; notified: string | null }> {
+  options: {
+    notifyEmail?: string | null;
+    initialSchema?: { document: FormSchemaDocument; createdByUserId: string | null };
+  } = {},
+): Promise<{ publicId: string; notified: string | null; schema?: PublishedSchema }> {
   return withWorkspace(workspaceId, async (ws) => {
     const [row] = await ws.tx
       .insert(endpoints)
@@ -169,9 +174,20 @@ export async function createEndpoint(
       });
     }
 
+    const schema = options.initialSchema
+      ? await publishSchemaInWorkspace(ws, {
+          workspaceId,
+          endpointId: row.id,
+          document: options.initialSchema.document,
+          createdByUserId: options.initialSchema.createdByUserId,
+          source: "file",
+        })
+      : undefined;
+
     return {
       publicId: row.publicId,
       notified: notification === null ? null : (options.notifyEmail ?? "").trim(),
+      ...(schema ? { schema } : {}),
     };
   });
 }

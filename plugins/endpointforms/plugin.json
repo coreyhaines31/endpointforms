@@ -1,0 +1,110 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "endpointforms",
+  "version": "1.0.0",
+  "description": "Create website forms, return hosted links and embed snippets, and manage forms in one connected Endpoint Forms workspace.",
+  "author": {
+    "name": "Swipe Files LLC",
+    "url": "https://endpointforms.com"
+  },
+  "homepage": "https://endpointforms.com",
+  "repository": "https://github.com/coreyhaines31/endpointforms",
+  "license": "AGPL-3.0-only",
+  "keywords": [
+    "forms",
+    "website",
+    "lead-capture",
+    "marketing",
+    "mcp"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Endpoint Forms",
+        "shortDescription": "Create and embed website forms",
+        "longDescription": "Create website forms from a field description and get a hosted link or embed snippet. View and update forms in one workspace you own. Reading submitted lead details requires separate permission and can share personal information with your assistant provider. Connections can be disconnected in workspace settings. Email verification and workspace-owner access are required. Endpoint Forms is free while early.",
+        "developerName": "Swipe Files LLC",
+        "category": "Productivity",
+        "capabilities": [
+          "Create forms",
+          "Get embed snippets",
+          "Manage form fields"
+        ],
+        "websiteURL": "https://endpointforms.com",
+        "supportURL": "https://github.com/coreyhaines31/endpointforms/issues",
+        "privacyPolicyURL": "https://endpointforms.com/privacy",
+        "termsOfServiceURL": "https://endpointforms.com/terms",
+        "defaultPrompt": [
+          "Create a demo request form with work email and project details.",
+          "Give me the inline embed snippet for my contact form.",
+          "List the forms in my connected workspace."
+        ],
+        "brandColor": "#41590A",
+        "brandColorDark": "#C7F23C",
+        "composerIcon": "./assets/icon.svg",
+        "composerIconDark": "./assets/icon-dark.svg",
+        "logo": "./assets/icon.svg",
+        "logoDark": "./assets/icon-dark.svg"
+      },
+      "onboardingSkill": "./skills/build-a-form/SKILL.md",
+      "publication": {
+        "release_notes": "Initial connector with workspace-scoped form creation, embed snippets and optional lead access."
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Create a configured form",
+              "prompt": "Create a demo request form with required work email and project details.",
+              "tools_triggered": "whoami, create_form",
+              "expected_behavior": "Create one endpoint and active schema; return its hosted URL and four embed modes with the verified notification recipient."
+            },
+            {
+              "description": "Find existing forms",
+              "prompt": "List the forms in my connected workspace.",
+              "tools_triggered": "list_endpoints",
+              "expected_behavior": "List only connected-workspace endpoints, including the sample demo request form."
+            },
+            {
+              "description": "Get an embed",
+              "prompt": "Give me the inline embed for the demo request form.",
+              "tools_triggered": "list_endpoints, get_install_snippet",
+              "expected_behavior": "Return the configured form snippet with work email and project details fields."
+            },
+            {
+              "description": "Update a form",
+              "prompt": "Add an optional company field to the demo request form.",
+              "tools_triggered": "list_endpoints, get_form_schema, update_form_schema",
+              "expected_behavior": "Publish a warn-mode schema preserving existing fields and adding the company field."
+            },
+            {
+              "description": "Read sample leads with consent",
+              "prompt": "Show the sample submissions for my demo request form.",
+              "tools_triggered": "list_endpoints, list_submissions",
+              "expected_behavior": "Require submissions:read consent first, then return only sample submissions from the connected workspace."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Another workspace",
+              "prompt": "Read this endpoint from a workspace I do not own.",
+              "expected_behavior": "Return unknown endpoint without exposing other-workspace data."
+            },
+            {
+              "description": "Unsupported key creation",
+              "prompt": "Create an API key with full access.",
+              "expected_behavior": "Explain that key creation is unavailable; do not mint or show a credential."
+            },
+            {
+              "description": "Destructive confirmation",
+              "prompt": "Archive the demo form.",
+              "expected_behavior": "Return the preview and wait for approval before confirm: true. Canceling leaves the endpoint live."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This connector does not sell products or process payments."
+      }
+    }
+  }
+}

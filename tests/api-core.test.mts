@@ -18,6 +18,8 @@ import { sqlClient, unsafeDb } from "../src/db/client.ts";
 import { newEndpointPublicId, newId, newSubmissionPublicId } from "../src/db/ids.ts";
 import {
   endpoints,
+  destinations,
+  formSchemas,
   memberships,
   submissionFiles,
   submissions,
@@ -49,6 +51,7 @@ import {
 } from "../src/lib/api/submissions.ts";
 import { handleFileDownload } from "../src/lib/uploads/download.ts";
 import { createVerdictApiKey, revokeVerdictApiKey } from "../src/lib/verdict/key-store.ts";
+import { createEndpoint as createEndpointRow } from "../src/lib/workspaces/endpoints.ts";
 
 let pass = 0;
 let fail = 0;
@@ -466,6 +469,49 @@ async function main() {
   }
 
   // -------------------------------------------------------------------------
+  console.log("\natomic form creation");
+  {
+    const document = { formatVersion: 1, name: "Project enquiry", fields: [
+      { key: "email", label: "Work email", type: "email", required: true },
+      { key: "budget", label: "Budget", type: "number" },
+    ] };
+    const before = (await listEndpoints(ctxA)).length;
+    t("read-only keys cannot create a configured form", await codeOf(() => createEndpoint(ctxReadOnly, { name: "No", document })), "forbidden");
+    t("invalid fields are refused", await codeOf(() => createEndpoint(ctxA, { name: "Invalid", document: { fields: [{ key: "bad", type: "nope" }] } })), "invalid_request");
+    t("invalid creation leaves no endpoint", (await listEndpoints(ctxA)).length, before);
+
+    const created = await createEndpoint(ctxA, { name: "Project enquiry", document });
+    t("the endpoint already has its schema", created.has_form_schema, true);
+    t("the first schema is active in warn mode", [created.form?.version, created.form?.mode], [1, "warn"]);
+    t("the hosted URL uses the caller's workspace", created.form?.url, `https://${SLUGS[0]}.forms.test/f/${created.id}`);
+    ok("an inline embed is returned", created.form?.snippets.some((snippet) => snippet.id === "inline" && snippet.code.includes(`data-endpoint-form="${created.id}"`)) === true);
+    t("the fields round-trip", (await getFormSchema(ctxA, created.id)).schema?.document?.fields.map((field) => field.key), ["email", "budget"]);
+    t("the notification goes to the key owner", created.notifies, EMAILS[0]);
+    t("the other workspace cannot read this form", await codeOf(() => getFormSchema(ctxB, created.id)), "not_found");
+    t("owner-side positive control reads it", (await getFormSchema(ctxA, created.id)).schema?.version, 1);
+
+    const rowCounts = async () => Promise.all([endpoints, destinations, formSchemas].map(async (table) =>
+      (await unsafeDb.select({ id: table.id }).from(table).where(eq(table.workspaceId, a.workspaceId))).length,
+    ));
+    const savedCounts = await rowCounts();
+    let failed = false;
+    try {
+      await createEndpointRow(a.workspaceId, "Must roll back", {
+        notifyEmail: EMAILS[0],
+        initialSchema: { document: { formatVersion: 1, fields: [] }, createdByUserId: newId() },
+      });
+    } catch {
+      failed = true;
+    }
+    ok("a missing schema author fails at the database", failed);
+    t("that failure rolls back endpoint, notification and schema together", await rowCounts(), savedCounts);
+    await createEndpointRow(a.workspaceId, "Rollback positive control", {
+      notifyEmail: EMAILS[0],
+      initialSchema: { document: { formatVersion: 1, fields: [] }, createdByUserId: a.ownerId },
+    });
+    t("with a valid author all three rows persist", await rowCounts(), savedCounts.map((count) => count + 1));
+  }
+
   console.log("\nform schema");
   {
     t("no schema to start with", (await getFormSchema(ctxA, a.endpointPublicId)).schema, null);

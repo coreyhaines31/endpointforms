@@ -28,6 +28,7 @@ endpointforms whoami
 endpointforms endpoints ls
 endpointforms endpoints get <endpoint-id>
 endpointforms endpoints create "Demo request"
+endpointforms endpoints create "Demo request" --schema schema.json
 
 endpointforms submissions ls [--endpoint <id>] [--origin human,agent] [--verdict won] \
   [--spam flagged] [--from 2026-01-01] [--to 2026-01-31] [--q acme] [--limit 50] [--all]
@@ -42,6 +43,7 @@ cat schema.json | endpointforms form set <endpoint-id> -
 - Add `--json` to any command for machine-readable output. With `--json`, usage, API and file errors are also written to stderr as JSON.
 - `submissions ls` returns one page at a time. Pass `--cursor` to fetch a specific page, or `--all` to follow every page.
 - `form get` prints only the schema document, so you can edit the output and pass it straight back to `form set`.
+- `endpoints create --schema <file|->` creates the endpoint and its first active schema atomically in warn mode. JSON output includes its hosted URL and embed snippets. After an uncertain response, list endpoints before retrying to avoid duplicates.
 
 ## Exit codes
 

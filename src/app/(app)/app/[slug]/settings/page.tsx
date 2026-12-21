@@ -7,6 +7,8 @@ import { VerdictKeysPanel } from "@/components/app/verdict-keys";
 import { listVerdictApiKeys } from "@/lib/verdict/key-store";
 import { requireWorkspace } from "@/lib/workspaces/server";
 import { RENDER_DOMAIN } from "@/lib/workspaces/slug";
+import { listOAuthGrants } from "@/lib/oauth/grants";
+import { OAuthDisconnectForm } from "@/components/app/oauth-forms";
 
 export default async function WorkspaceSettingsPage({
   params,
@@ -17,6 +19,7 @@ export default async function WorkspaceSettingsPage({
   const { workspace, role } = await requireWorkspace(slug);
   const spamEntries = await listSpamEntries(workspace.id);
   const verdictKeys = await listVerdictApiKeys(workspace.id);
+  const connections = role === "owner" ? await listOAuthGrants(workspace.id) : [];
   const now = new Date();
 
   return (
@@ -78,6 +81,25 @@ export default async function WorkspaceSettingsPage({
               ? null
               : " Only an owner can create or revoke keys."}
           </p>
+        </PanelBody>
+      </Panel>
+
+      <Panel className="mt-6">
+        <PanelHeader title="Connected AI apps" description="Connections can use only the permissions approved for this workspace. Disconnecting stops their next request." />
+        <PanelBody>
+          {role !== "owner" ? <p className="text-sm text-muted-foreground">Only workspace owners can manage app connections.</p>
+            : connections.length === 0 ? <p className="text-sm text-muted-foreground">No AI apps are connected to this workspace.</p>
+              : <ul className="divide-y divide-border">
+                {connections.map((connection) => (
+                  <li key={connection.id} className="py-4 first:pt-0 last:pb-0">
+                    <p className="break-words font-medium">{connection.client}</p>
+                    <p className="mt-1 break-all text-sm text-muted-foreground">Authorized by {connection.authorizedBy}</p>
+                    <p className="mt-2 break-words font-mono text-xs text-muted-foreground">{connection.scopes.join(", ")}</p>
+                    <p className="mt-2 text-sm text-muted-foreground">Expires <time dateTime={connection.expiresAt.toISOString()}>{connection.expiresAt.toISOString().slice(0, 10)}</time> (UTC)</p>
+                    <OAuthDisconnectForm slug={workspace.slug} grantId={connection.id} />
+                  </li>
+                ))}
+              </ul>}
         </PanelBody>
       </Panel>
 
