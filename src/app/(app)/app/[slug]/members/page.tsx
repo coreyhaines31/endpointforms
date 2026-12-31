@@ -6,7 +6,12 @@ import {
   PanelHeader,
   RoleChip,
 } from "@/components/app/panel";
-import { InviteForm, RemoveMemberForm, RevokeInvitationForm } from "@/components/app/forms";
+import {
+  InviteForm,
+  RemoveMemberForm,
+  RevokeInvitationForm,
+  TransferOwnershipForm,
+} from "@/components/app/forms";
 import { listPendingInvitations } from "@/lib/workspaces/invitations";
 import { listMembers } from "@/lib/workspaces/queries";
 import { requireWorkspace } from "@/lib/workspaces/server";
@@ -25,6 +30,11 @@ export default async function MembersPage({
   ]);
 
   const isOwner = role === "owner";
+  // Only regular members: handing it to yourself, or to someone who already
+  // owns it, would change nothing. The server refuses both as well.
+  const candidates = members.filter(
+    (member) => member.userId !== userId && member.role !== "owner",
+  );
 
   return (
     <Container className="max-w-[52rem] pt-10">
@@ -79,6 +89,32 @@ export default async function MembersPage({
           ))}
         </ul>
       </Panel>
+
+      {isOwner ? (
+        <Panel className="mt-6">
+          <PanelHeader
+            title="Transfer ownership"
+            description="Makes another member the owner of this workspace. You stay in it as a regular member, and getting it back means the new owner transferring it to you."
+          />
+          <PanelBody>
+            {candidates.length > 0 ? (
+              <TransferOwnershipForm
+                slug={workspace.slug}
+                candidates={candidates.map((member) => ({
+                  membershipId: member.membershipId,
+                  label: member.name ? `${member.name} (${member.email})` : member.email,
+                }))}
+              />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {members.length > 1
+                  ? "Everyone else here is already an owner."
+                  : "Nobody else is in this workspace yet. Invite someone first, then hand it to them once they’ve joined."}
+              </p>
+            )}
+          </PanelBody>
+        </Panel>
+      ) : null}
 
       {isOwner ? (
         <Panel className="mt-6">

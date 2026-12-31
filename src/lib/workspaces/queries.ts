@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, or, sql } from "drizzle-orm";
 
 // Relative, extension-bearing imports rather than the `@/` alias, matching
 // `src/db/`. The alias is a bundler feature; plain `node` does not resolve it,
@@ -205,6 +205,69 @@ export async function removeMember(
     }
 
     await ws.tx.delete(memberships).where(ws.where(memberships, eq(memberships.id, membershipId)));
+
+    return { ok: true };
+  });
+}
+
+export type TransferOwnershipResult =
+  | { ok: true }
+  | { ok: false; reason: "not-owner" | "not-found" | "self" | "already-owner" };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Hands the workspace from one owner to another member of it.
+ *
+ * The target becomes an owner and `fromUserId` becomes a regular member. The
+ * previous owner stays in the workspace, so a transfer never takes anyone's
+ * access away; an owner who wants to go can leave or be removed afterwards,
+ * which the last-owner rule in `removeMember` no longer blocks.
+ *
+ * Both roles are read again here, inside the transaction, rather than trusted
+ * from the page that showed the button. Both membership rows are locked, so a
+ * concurrent removal of either person waits for this to finish, and they are
+ * locked in id order, so two owners handing the workspace to each other cannot
+ * deadlock.
+ * The target is looked up by membership id within this workspace only, so an
+ * id from another workspace is "not-found", the same as a stale one.
+ */
+export async function transferOwnership(
+  workspaceId: string,
+  fromUserId: string,
+  toMembershipId: string,
+): Promise<TransferOwnershipResult> {
+  if (!UUID.test(toMembershipId)) return { ok: false, reason: "not-found" };
+
+  return withWorkspace(workspaceId, async (ws) => {
+    const rows = await ws.tx
+      .select({ id: memberships.id, userId: memberships.userId, role: memberships.role })
+      .from(memberships)
+      .where(
+        ws.where(
+          memberships,
+          or(eq(memberships.userId, fromUserId), eq(memberships.id, toMembershipId)),
+        ),
+      )
+      .orderBy(asc(memberships.id))
+      .for("update");
+
+    const from = rows.find((row) => row.userId === fromUserId);
+    const to = rows.find((row) => row.id === toMembershipId);
+
+    if (!from || from.role !== "owner") return { ok: false, reason: "not-owner" };
+    if (!to) return { ok: false, reason: "not-found" };
+    if (to.id === from.id) return { ok: false, reason: "self" };
+    if (to.role === "owner") return { ok: false, reason: "already-owner" };
+
+    await ws.tx
+      .update(memberships)
+      .set({ role: "owner", updatedAt: new Date() })
+      .where(ws.where(memberships, eq(memberships.id, to.id)));
+    await ws.tx
+      .update(memberships)
+      .set({ role: "member", updatedAt: new Date() })
+      .where(ws.where(memberships, eq(memberships.id, from.id)));
 
     return { ok: true };
   });

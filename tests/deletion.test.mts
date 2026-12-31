@@ -1,5 +1,7 @@
 /**
- * Self-serve deletion: a workspace, and an account.
+ * Self-serve deletion: a workspace, and an account, and transferring a
+ * workspace's ownership, which is what unblocks an account deletion that
+ * would otherwise strand teammates.
  *
  * Against a real Postgres, as the application role, with row-level security
  * on — the same footing the app runs on — because the two things worth proving
@@ -10,8 +12,9 @@
  *      after the delete every one of them is empty for that workspace. The
  *      table list comes from `workspaceScopedTableNames`, so a table added to
  *      the schema later is covered without anyone editing this file.
- *   2. **Authorization.** Only an owner deletes a workspace; an account
- *      deletion that would strand teammates is refused and changes nothing.
+ *   2. **Authorization.** Only an owner deletes or transfers a workspace, and
+ *      only to someone already in it; an account deletion that would strand
+ *      teammates is refused and changes nothing.
  *
  * Each "nothing was deleted" assertion has a positive control beside it: the
  * same rows are counted before, and a neighbouring workspace's rows are
@@ -21,7 +24,7 @@
  *   docker compose up -d && npm run db:migrate && npm run test:deletion:db
  */
 
-import { eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { sqlClient, unsafeDb } from "../src/db/client.ts";
 import { describeDatabase } from "../src/db/env.ts";
@@ -37,7 +40,12 @@ import {
   workspaceScopedTableNames,
 } from "../src/db/schema.ts";
 import { deleteWorkspace } from "../src/lib/workspaces/delete.ts";
-import { accountDeletionPlan, deleteAccount } from "../src/lib/auth/delete-account.ts";
+import { removeMember, transferOwnership } from "../src/lib/workspaces/queries.ts";
+import {
+  accountDeletionPlan,
+  blockedDeletionMessage,
+  deleteAccount,
+} from "../src/lib/auth/delete-account.ts";
 
 let pass = 0;
 let fail = 0;
@@ -63,6 +71,23 @@ async function user(name: string): Promise<string> {
   const id = newId();
   await unsafeDb.insert(users).values({ id, email: `${name}${EMAIL_DOMAIN}` });
   return id;
+}
+
+/** user id → role in one workspace, read past row-level security's scoping. */
+async function roles(workspaceId: string): Promise<Record<string, string>> {
+  const rows = await unsafeDb
+    .select({ userId: memberships.userId, role: memberships.role })
+    .from(memberships)
+    .where(eq(memberships.workspaceId, workspaceId));
+  return Object.fromEntries(rows.map((row) => [row.userId, row.role]).sort());
+}
+
+async function membershipOf(workspaceId: string, userId: string): Promise<string> {
+  const [row] = await unsafeDb
+    .select({ id: memberships.id })
+    .from(memberships)
+    .where(and(eq(memberships.workspaceId, workspaceId), eq(memberships.userId, userId)));
+  return row.id;
 }
 
 async function workspace(name: string, members: [string, "owner" | "member"][]): Promise<string> {
@@ -168,6 +193,62 @@ async function main() {
   }
 
   // -------------------------------------------------------------------------
+  console.log("\ntransferring ownership");
+  {
+    const owner = await user("tx-owner");
+    const member = await user("tx-member");
+    const coOwner = await user("tx-co-owner");
+    const outsider = await user("tx-outsider");
+    const handed = await workspace("handed", [[owner, "owner"], [member, "member"]]);
+    const coOwned = await workspace("co-owned", [[owner, "owner"], [coOwner, "owner"]]);
+    const elsewhere = await workspace("elsewhere", [[outsider, "owner"], [member, "member"]]);
+
+    const ownerShip = await membershipOf(handed, owner);
+    const memberShip = await membershipOf(handed, member);
+    const outsiderShip = await membershipOf(elsewhere, outsider);
+    const before = await roles(handed);
+    t("positive control: one owner and one member to start", Object.values(before).sort(), ["member", "owner"]);
+
+    t("a member cannot transfer it", await transferOwnership(handed, member, ownerShip), { ok: false, reason: "not-owner" });
+    t(
+      "nor can the owner of another workspace",
+      await transferOwnership(handed, outsider, memberShip),
+      { ok: false, reason: "not-owner" },
+    );
+    t(
+      "the owner cannot hand it to someone who isn't in it, even by a real membership id from elsewhere",
+      await transferOwnership(handed, owner, outsiderShip),
+      { ok: false, reason: "not-found" },
+    );
+    t("nor to something that isn't an id at all", await transferOwnership(handed, owner, "not-a-uuid"), { ok: false, reason: "not-found" });
+    t("nor to themselves", await transferOwnership(handed, owner, ownerShip), { ok: false, reason: "self" });
+    t(
+      "nor to someone who already owns it",
+      await transferOwnership(coOwned, owner, await membershipOf(coOwned, coOwner)),
+      { ok: false, reason: "already-owner" },
+    );
+    t("and after every refusal no role has changed", await roles(handed), before);
+    t("including in the workspace the stray id belonged to", (await roles(elsewhere))[outsider], "owner");
+
+    t("the owner can hand it to a member", await transferOwnership(handed, owner, memberShip), { ok: true });
+    const after = await roles(handed);
+    t("who is now its owner", after[member], "owner");
+    t("while the previous owner stays, as a regular member", after[owner], "member");
+    t("and nobody was added or removed", Object.keys(after).length, 2);
+    t("the member's role in another workspace is untouched", (await roles(elsewhere))[member], "member");
+    t(
+      "the previous owner can no longer transfer it",
+      await transferOwnership(handed, owner, memberShip),
+      { ok: false, reason: "not-owner" },
+    );
+
+    // A sole owner still cannot be removed, so a workspace is never left ownerless.
+    t("the new sole owner cannot be removed", await removeMember(handed, memberShip), { ok: false, reason: "last-owner" });
+    t("the previous owner can be, now that someone else owns it", await removeMember(handed, ownerShip), { ok: true });
+    t("which leaves exactly the new owner", Object.values(await roles(handed)), ["owner"]);
+  }
+
+  // -------------------------------------------------------------------------
   console.log("\ndeleting an account");
   {
     const me = await user("me");
@@ -201,6 +282,12 @@ async function main() {
 
     const blocked = await deleteAccount(me);
     t("deleting is refused while that is so", blocked.ok ? "deleted" : blocked.reason, "blocked");
+    const message = !blocked.ok && blocked.reason === "blocked" ? blockedDeletionMessage(blocked.plan.blocks) : "";
+    t(
+      "and the refusal names the workspace and points to transferring it from its members page",
+      [message.includes(`${PREFIX}stranding`), /transfer ownership/i.test(message), message.includes("members page"), /ask us/i.test(message)],
+      [true, true, true, false],
+    );
     t("and nothing was deleted: the solo workspace's data is all there", await counts(solo), every(1));
     t("nor the account", (await unsafeDb.select({ id: users.id }).from(users).where(eq(users.id, me))).length, 1);
     t(
@@ -209,8 +296,14 @@ async function main() {
       2,
     );
 
-    // The way out the screen offers: deal with that workspace first.
-    t("deleting the stranding workspace first works", await deleteWorkspace(stranding, me), { ok: true });
+    // The way out the screen offers first: hand that workspace to the teammate.
+    t(
+      "transferring the stranding workspace to the teammate works",
+      await transferOwnership(stranding, me, await membershipOf(stranding, teammate)),
+      { ok: true },
+    );
+    const replanned = await accountDeletionPlan(me);
+    t("and it no longer blocks: it is one I leave", [names(replanned.blocks), names(replanned.leaves)], [[], ["shared", "stranding", "theirs"]]);
 
     const done = await deleteAccount(me);
     t("then the account deletes", done.ok, true);
@@ -225,7 +318,8 @@ async function main() {
     t("the solo workspace is gone, all of it", [await exists(solo), await counts(solo)], [false, every(0)]);
 
     // The ones left behind carry on, minus one membership each.
-    for (const [name, id] of [["theirs", theirs], ["shared", shared]] as const) {
+    t("the transferred workspace carries on, owned by the teammate", [await exists(stranding), await roles(stranding)], [true, { [teammate]: "owner" }]);
+    for (const [name, id] of [["theirs", theirs], ["shared", shared], ["stranding", stranding]] as const) {
       const left = await counts(id);
       t(`${name} still exists with its data`, [await exists(id), left.submissions, left.endpoints], [true, 1, 1]);
       t(`${name} has one member fewer`, left.memberships, 1);
