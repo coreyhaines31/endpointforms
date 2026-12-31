@@ -1,6 +1,7 @@
 import { Container } from "@/components/container";
 import { Panel, PanelBody, PanelHeader } from "@/components/app/panel";
-import { RenameWorkspaceForm } from "@/components/app/forms";
+import { ConfirmDeleteForm, RenameWorkspaceForm } from "@/components/app/forms";
+import { deleteWorkspaceAction } from "@/actions/workspaces";
 import { SpamListsForm } from "@/components/app/spam-lists";
 import { listSpamEntries } from "@/lib/spam/review";
 import { VerdictKeysPanel } from "@/components/app/verdict-keys";
@@ -93,6 +94,36 @@ export default async function WorkspaceSettingsPage({
             on the submission path so reading them does not cost your visitors a
             database round trip.
           </p>
+        </PanelBody>
+      </Panel>
+
+      <Panel className="mt-6">
+        <PanelHeader
+          title="Delete workspace"
+          description="Deletes this workspace for everyone in it, with all of its endpoints, forms, submissions, attached files, destinations and their delivery history, members, invitations, API keys, spam lists and split tests. This cannot be undone."
+        />
+        <PanelBody>
+          {role === "owner" ? (
+            <>
+              <p className="mb-5 max-w-[62ch] text-sm text-muted-foreground">
+                Forms pointed at this workspace stop accepting submissions straight away.
+                Export your submissions first if you want to keep them. Deleted data is
+                removed from the app at once, and leaves the database provider’s backups
+                as they roll over.
+              </p>
+              <ConfirmDeleteForm
+                action={deleteWorkspaceAction}
+                hidden={{ slug: workspace.slug }}
+                expected={workspace.slug}
+                label={`Type ${workspace.slug} to confirm`}
+                buttonLabel="Delete workspace"
+              />
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Only an owner can delete this workspace.
+            </p>
+          )}
         </PanelBody>
       </Panel>
     </Container>

@@ -13,6 +13,7 @@ import {
   renameWorkspace,
 } from "@/lib/workspaces/queries";
 import { SLUG_MESSAGES, validateWorkspaceSlug } from "@/lib/workspaces/slug";
+import { deleteWorkspace } from "@/lib/workspaces/delete";
 
 /**
  * Workspace mutations.
@@ -99,4 +100,35 @@ export async function removeMemberAction(
 
   revalidatePath(`/app/${access.workspace.slug}/members`);
   return formSuccess("Removed.");
+}
+
+/**
+ * Deletes the workspace and everything in it. Owners only, and only when the
+ * workspace's URL name was typed exactly, which is what makes a stray click
+ * on the button harmless. `deleteWorkspace` checks the owner role again inside
+ * the deleting transaction.
+ */
+export async function deleteWorkspaceAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const user = await requireUser();
+  const access = await requireOwner(String(formData.get("slug") ?? ""));
+  if ("error" in access) return access.error;
+
+  if (String(formData.get("confirm") ?? "").trim() !== access.workspace.slug) {
+    return formError(`Type ${access.workspace.slug} exactly to confirm.`);
+  }
+
+  const result = await deleteWorkspace(access.workspace.id, user.id);
+  if (!result.ok) {
+    return formError(
+      result.reason === "not-owner"
+        ? "Only an owner can delete this workspace."
+        : "That workspace is no longer here.",
+    );
+  }
+
+  revalidatePath("/app", "layout");
+  redirect("/app");
 }
