@@ -15,6 +15,7 @@ import { listEndpointsWithStats } from "@/lib/workspaces/endpoints";
 import { countPartialsMatching, listPartials } from "@/lib/workspaces/partials";
 import { PartialsTable } from "@/components/app/partials-table";
 import { InboxLanes } from "@/components/app/inbox-lanes";
+import { SetupInboxSeen } from "@/components/app/setup-checklist";
 import { requireWorkspace } from "@/lib/workspaces/server";
 import {
   filtersToSearchParams,
@@ -84,6 +85,9 @@ export default async function SubmissionsPage({
 
   return (
     <Container className="pt-10">
+      {/* Ticks "See it in the inbox" on the overview's setup checklist, once
+          there is something here to have seen. */}
+      {page.total > 0 ? <SetupInboxSeen slug={workspace.slug} /> : null}
       <p className="font-mono text-label uppercase text-muted-foreground">
         {onPartials ? "Unfinished" : "Submissions"}
       </p>
