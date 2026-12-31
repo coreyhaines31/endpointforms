@@ -1,4 +1,4 @@
-import { carriedParams } from "@/lib/embed/params";
+import { carriedParams, readEmbedContext } from "@/lib/embed/params";
 import { readVisitorKey } from "@/lib/hindsight/assign";
 import { resolveVariant } from "@/lib/hindsight/serve";
 import { VISITOR_COOKIE } from "@/lib/hindsight/visitor";
@@ -94,6 +94,8 @@ export async function POST(
     console.error(`[hindsight] could not resolve a variant for ${JSON.stringify(formId)}`, error);
   }
   const variantId = served?.variantId ?? null;
+  const embedded =
+    readEmbedContext(Object.fromEntries(searchParamsOf(request))).mode !== null;
 
   // Replayed as a `Buffer` rather than the raw `Uint8Array` only because that
   // is the shape `BodyInit` is typed for; the bytes are the ones that arrived.
@@ -113,6 +115,11 @@ export async function POST(
           served?.schemaVersionId && served.document
             ? { id: served.schemaVersionId, document: served.document }
             : null,
+        // The endpoint's thank-you page replaces ours, except inside an embed:
+        // a redirect there navigates the frame, not the visitor's page, and
+        // most sites refuse to be shown inside someone else's frame. An
+        // embedded form keeps its in-place thank-you message.
+        preferThankYouSetting: !embedded,
       },
     );
 

@@ -49,6 +49,8 @@ export type ResolvedEndpoint = {
   publicId: string;
   activeSchemaVersionId: string | null;
   activeSchema: ActiveSchema | null;
+  /** The thank-you page set in the app, or null for the default. Unchecked here. */
+  thankYouUrl: string | null;
 };
 
 /**
@@ -80,6 +82,7 @@ export async function resolveEndpoint(publicId: string): Promise<ResolvedEndpoin
       publicId: endpoints.publicId,
       activeSchemaVersionId: endpoints.activeSchemaVersionId,
       deletedAt: endpoints.deletedAt,
+      thankYouUrl: endpoints.thankYouUrl,
       schemaMode: formSchemas.mode,
       schemaFields: formSchemas.fields,
     })
@@ -116,6 +119,7 @@ export async function resolveEndpoint(publicId: string): Promise<ResolvedEndpoin
     publicId: row.publicId,
     activeSchemaVersionId: row.activeSchemaVersionId,
     activeSchema,
+    thankYouUrl: row.thankYouUrl,
   };
 }
 

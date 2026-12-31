@@ -1,0 +1,1 @@
+ALTER TABLE "endpoints" ADD COLUMN "thank_you_url" text;

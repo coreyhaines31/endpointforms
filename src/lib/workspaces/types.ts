@@ -85,7 +85,10 @@ export type EndpointListItem = {
   lastSubmissionAt: Date | null;
 };
 
-export type EndpointDetail = EndpointListItem;
+export type EndpointDetail = EndpointListItem & {
+  /** The thank-you page set in the app, or null for the default. */
+  thankYouUrl: string | null;
+};
 
 // ---------------------------------------------------------------------------
 // Submissions (#40)

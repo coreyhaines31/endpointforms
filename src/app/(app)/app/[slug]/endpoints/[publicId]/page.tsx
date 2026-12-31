@@ -4,7 +4,11 @@ import { notFound } from "next/navigation";
 
 import { Container } from "@/components/container";
 import { EmptyState, Panel, PanelBody, PanelHeader } from "@/components/app/panel";
-import { ArchiveEndpointForm, RenameEndpointForm } from "@/components/app/endpoint-forms";
+import {
+  ArchiveEndpointForm,
+  RenameEndpointForm,
+  ThankYouUrlForm,
+} from "@/components/app/endpoint-forms";
 import { EndpointSnippet } from "@/components/app/endpoint-snippet";
 import { EmailVerificationSettingsForm } from "@/components/app/email-verification-settings";
 import { getEmailSettings } from "@/lib/email-verification/settings";
@@ -151,6 +155,26 @@ export default async function EndpointDetailPage({
             />
           </PanelBody>
         )}
+      </Panel>
+
+      <Panel className="mt-6">
+        <PanelHeader
+          title="Thank-you page"
+          description="Where people go after they submit. Use your own page to show your message or fire a conversion pixel."
+        />
+        <PanelBody>
+          <ThankYouUrlForm
+            slug={workspace.slug}
+            publicId={endpoint.publicId}
+            thankYouUrl={endpoint.thankYouUrl}
+          />
+          <p className="mt-4 max-w-[64ch] text-sm text-muted-foreground">
+            Applies to the form we host and to your own HTML forms. A form that sends its
+            own <code className="font-mono">_redirect</code> field still goes there
+            instead. Embedded hosted forms keep their thank-you message inside the embed,
+            and forms sent with JavaScript get a JSON answer, as before.
+          </p>
+        </PanelBody>
       </Panel>
 
       <Panel className="mt-6">

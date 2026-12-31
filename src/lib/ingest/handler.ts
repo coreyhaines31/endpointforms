@@ -26,7 +26,7 @@ import {
   preflightResponse,
   redirectResponse,
   REDIRECT_FIELD_KEYS,
-  resolveRedirect,
+  resolveThanksTarget,
   type SubmissionAck,
 } from "./respond.ts";
 import { validateSubmission, type ValidationIssue } from "../schema/validate.ts";
@@ -126,6 +126,13 @@ export type SubmissionOptions = {
    * submission for omitting fields the visitor was never given.
    */
   variantSchema?: { id: string; document: FormSchemaDocument | null } | null;
+  /**
+   * Set by the hosted form's route. The `_redirect` it posts is the hosted
+   * thank-you page we rendered into the form, not a page the owner chose, so
+   * the endpoint's thank-you setting takes precedence over it. Every other
+   * caller leaves this off, and an explicit `_redirect` keeps winning.
+   */
+  preferThankYouSetting?: boolean;
 };
 
 export async function handleSubmission(
@@ -364,7 +371,11 @@ export async function handleSubmission(
     }
 
     if (responseMode(request) === "redirect") {
-      let target = resolveRedirect(request, requestedRedirect);
+      let target = resolveThanksTarget(request, {
+        requested: requestedRedirect,
+        configured: endpoint.thankYouUrl,
+        preferSetting: options.preferThankYouSetting === true,
+      });
       // Only our own fallback page gets the submission id appended; a customer's
       // thank-you URL is left exactly as they wrote it.
       if (target === defaultThanksUrl(request)) {
