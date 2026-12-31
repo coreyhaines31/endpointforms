@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { signOut } from "@/auth";
 import { formError, type FormState } from "@/actions/form-state";
-import { deleteAccount } from "@/lib/auth/delete-account";
+import { blockedDeletionMessage, deleteAccount } from "@/lib/auth/delete-account";
 import { requireUser } from "@/lib/auth/session";
 
 /**
@@ -32,10 +32,7 @@ export async function deleteAccountAction(
   const result = await deleteAccount(user.id);
   if (!result.ok) {
     if (result.reason === "not-found") redirect("/login");
-    const names = result.plan.blocks.map((workspace) => workspace.name).join(", ");
-    return formError(
-      `Your account was not deleted. You are the only owner of ${names}, and other people use it. Delete that workspace first, or ask us to hand it over.`,
-    );
+    return formError(blockedDeletionMessage(result.plan.blocks));
   }
 
   await signOut({ redirectTo: "/login?deleted=1" });

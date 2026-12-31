@@ -6,7 +6,6 @@ import { ConfirmDeleteForm } from "@/components/app/forms";
 import { Panel, PanelBody, PanelHeader } from "@/components/app/panel";
 import { accountDeletionPlan } from "@/lib/auth/delete-account";
 import { requireUser } from "@/lib/auth/session";
-import { SITE_URL } from "@/lib/site";
 
 /**
  * `/app/account` — the signed-in person's own account, and deleting it.
@@ -53,18 +52,18 @@ export default async function AccountPage() {
                 Deleting your account would leave them in a workspace nobody can manage.
                 First{" "}
                 <Link
+                  href={`/app/${workspace.slug}/members`}
+                  className="rounded-sm text-foreground underline decoration-border-control underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  transfer ownership to one of them on its members page
+                </Link>
+                , or{" "}
+                <Link
                   href={`/app/${workspace.slug}/settings`}
                   className="rounded-sm text-foreground underline decoration-border-control underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   delete the workspace in its settings
                 </Link>
-                , or{" "}
-                <a
-                  href={`${SITE_URL.replace(/\/+$/, "")}/support`}
-                  className="rounded-sm text-foreground underline decoration-border-control underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  ask us to hand it to someone else
-                </a>
                 .
               </p>
             </div>

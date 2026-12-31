@@ -41,7 +41,11 @@ import {
 } from "../src/db/schema.ts";
 import { deleteWorkspace } from "../src/lib/workspaces/delete.ts";
 import { removeMember, transferOwnership } from "../src/lib/workspaces/queries.ts";
-import { accountDeletionPlan, deleteAccount } from "../src/lib/auth/delete-account.ts";
+import {
+  accountDeletionPlan,
+  blockedDeletionMessage,
+  deleteAccount,
+} from "../src/lib/auth/delete-account.ts";
 
 let pass = 0;
 let fail = 0;
@@ -278,6 +282,12 @@ async function main() {
 
     const blocked = await deleteAccount(me);
     t("deleting is refused while that is so", blocked.ok ? "deleted" : blocked.reason, "blocked");
+    const message = !blocked.ok && blocked.reason === "blocked" ? blockedDeletionMessage(blocked.plan.blocks) : "";
+    t(
+      "and the refusal names the workspace and points to transferring it from its members page",
+      [message.includes(`${PREFIX}stranding`), /transfer ownership/i.test(message), message.includes("members page"), /ask us/i.test(message)],
+      [true, true, true, false],
+    );
     t("and nothing was deleted: the solo workspace's data is all there", await counts(solo), every(1));
     t("nor the account", (await unsafeDb.select({ id: users.id }).from(users).where(eq(users.id, me))).length, 1);
     t(
@@ -286,8 +296,14 @@ async function main() {
       2,
     );
 
-    // The way out the screen offers: deal with that workspace first.
-    t("deleting the stranding workspace first works", await deleteWorkspace(stranding, me), { ok: true });
+    // The way out the screen offers first: hand that workspace to the teammate.
+    t(
+      "transferring the stranding workspace to the teammate works",
+      await transferOwnership(stranding, me, await membershipOf(stranding, teammate)),
+      { ok: true },
+    );
+    const replanned = await accountDeletionPlan(me);
+    t("and it no longer blocks: it is one I leave", [names(replanned.blocks), names(replanned.leaves)], [[], ["shared", "stranding", "theirs"]]);
 
     const done = await deleteAccount(me);
     t("then the account deletes", done.ok, true);
@@ -302,7 +318,8 @@ async function main() {
     t("the solo workspace is gone, all of it", [await exists(solo), await counts(solo)], [false, every(0)]);
 
     // The ones left behind carry on, minus one membership each.
-    for (const [name, id] of [["theirs", theirs], ["shared", shared]] as const) {
+    t("the transferred workspace carries on, owned by the teammate", [await exists(stranding), await roles(stranding)], [true, { [teammate]: "owner" }]);
+    for (const [name, id] of [["theirs", theirs], ["shared", shared], ["stranding", stranding]] as const) {
       const left = await counts(id);
       t(`${name} still exists with its data`, [await exists(id), left.submissions, left.endpoints], [true, 1, 1]);
       t(`${name} has one member fewer`, left.memberships, 1);
