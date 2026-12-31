@@ -10,6 +10,8 @@ import { SubmissionFilterBar } from "@/components/app/submission-filters";
 import { DataTable, Td, Th } from "@/components/app/table";
 import { RelativeTime } from "@/components/app/time";
 import { VerdictChip } from "@/components/app/verdict-chip";
+import { SpamChip } from "@/components/app/spam-chip";
+import { isSpam } from "@/lib/spam/flag";
 import { describeSource, summariseValues } from "@/lib/submission-values";
 import { listEndpointsWithStats } from "@/lib/workspaces/endpoints";
 import { countPartialsMatching, listPartials } from "@/lib/workspaces/partials";
@@ -221,6 +223,13 @@ export default async function SubmissionsPage({
                   </Td>
                   <Td className="max-w-[26rem]">
                     {summariseValues(row.values)}
+                    {/* In this cell rather than a column of its own, so it is
+                        on screen on a phone without scrolling the table. */}
+                    {isSpam(row.spamState) ? (
+                      <span className="mt-1.5 block">
+                        <SpamChip state={row.spamState} score={row.spamScore} />
+                      </span>
+                    ) : null}
                     {row.emailVerification ? <span className="mt-1.5 block"><EmailVerificationChip assessment={row.emailVerification} /></span> : null}
                     {/* #65. On the row, because it is a fact about this lead:
                         nothing was ever attempted for it. Adding a destination

@@ -12,6 +12,8 @@ import { ProvenanceChip } from "@/components/provenance-chip";
 import { DataTable, Td, Th } from "@/components/app/table";
 import { RelativeTime } from "@/components/app/time";
 import { VerdictChip } from "@/components/app/verdict-chip";
+import { SpamChip } from "@/components/app/spam-chip";
+import { isSpam } from "@/lib/spam/flag";
 import { YieldPanel } from "@/components/app/yield-panel";
 import { DeliveryAlert, HealthChip } from "@/components/app/destinations-health";
 import { NowhereChip, ReachAlert } from "@/components/app/reach-alert";
@@ -251,6 +253,11 @@ export default async function EndpointDetailPage({
                   </Td>
                   <Td>
                     {summariseValues(row.values)}
+                    {isSpam(row.spamState) ? (
+                      <span className="mt-1.5 block">
+                        <SpamChip state={row.spamState} score={row.spamScore} />
+                      </span>
+                    ) : null}
                     {row.deliveredNowhere ? (
                       <span className="mt-1.5 block">
                         <NowhereChip />

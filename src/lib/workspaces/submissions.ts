@@ -11,6 +11,7 @@ import {
 } from "../../db/schema.ts";
 import { NOWHERE_GRACE_SECONDS } from "../destinations/reach.ts";
 import { publicEmailVerification } from "../email-verification/types.ts";
+import { SPAM_VIEWS, spamViewOf } from "../spam/flag.ts";
 import type {
   SubmissionDetail,
   SubmissionExportRow,
@@ -74,6 +75,11 @@ export function parseSubmissionFilters(
   );
 
   const page = Number.parseInt(one("page") ?? "1", 10);
+  // `spam=hide` or `spam=only`. A view rather than a list of states, because
+  // the inbox asks "show me the spam or don't", and a person who marked a lead
+  // "Not spam" expects it on the hidden-spam side without having to know why.
+  const spamView = one("spam");
+  const spam = spamView === "hide" || spamView === "only" ? [...SPAM_VIEWS[spamView]] : [];
 
   return {
     // Anything unrecognised is the submissions lane, which is what this screen
@@ -84,6 +90,7 @@ export function parseSubmissionFilters(
     endpointPublicId: one("endpoint"),
     origin,
     verdict,
+    spam,
     from: parseDay(one("from")),
     // `to` is inclusive of the whole day someone typed, so it is stored as the
     // start of the *next* day and compared with `<`. A filter that silently
@@ -128,6 +135,8 @@ export function filtersToSearchParams(
   if (filters.endpointPublicId) params.set("endpoint", filters.endpointPublicId);
   if (filters.origin.length > 0) params.set("origin", filters.origin.join(","));
   if (filters.verdict.length > 0) params.set("verdict", filters.verdict.join(","));
+  const spamView = spamViewOf(filters.spam);
+  if (spamView) params.set("spam", spamView);
   if (filters.from) params.set("from", filters.from.toISOString().slice(0, 10));
   if (filters.to) {
     // Undo the +1 day `parseDay` applied, so the link round-trips to the same date.
