@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PLAIN_TERMS } from "@/lib/plain-terms";
 
 import { DataTable, Td, Th } from "@/components/app/table";
 import { RelativeTime } from "@/components/app/time";
@@ -37,7 +38,7 @@ export function PartialsTable({
         <tr>
           <Th>Reached</Th>
           <Th>Filled in</Th>
-          <Th>Origin</Th>
+          <Th hint={PLAIN_TERMS.origin.short}>Origin</Th>
           <Th>Started</Th>
           <Th>Last seen</Th>
           <Th>Source</Th>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PLAIN_TERMS } from "@/lib/plain-terms";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -89,6 +90,7 @@ export default async function DemoSubmissionPage({
       <Panel className="mt-6">
         <PanelHeader
           title="Outcome"
+          subtitle={`Verdict. ${PLAIN_TERMS.verdict.long}`}
           description="What happened downstream. Until something says otherwise, a submission awaits a verdict — which is a real state, not a missing one."
         />
         <dl className="[&>div:last-child]:border-b-0">

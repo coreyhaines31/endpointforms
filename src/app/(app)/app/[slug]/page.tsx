@@ -2,9 +2,13 @@ import Link from "next/link";
 
 import { Container } from "@/components/container";
 import { EmptyState, Panel, PanelBody, PanelHeader } from "@/components/app/panel";
+import { SetupChecklist } from "@/components/app/setup-checklist";
 import { RelativeTime } from "@/components/app/time";
 import { YieldBreakdown, YieldPanel } from "@/components/app/yield-panel";
+import { isMailConfigured } from "@/lib/destinations/mail";
+import { SITE_URL } from "@/lib/site";
 import { listEndpointsWithStats } from "@/lib/workspaces/endpoints";
+import { readSetupFacts } from "@/lib/workspaces/setup-facts";
 import { requireWorkspace } from "@/lib/workspaces/server";
 import { RENDER_DOMAIN } from "@/lib/workspaces/slug";
 import { readYield, readYieldByDimension } from "@/lib/yield/query";
@@ -31,9 +35,12 @@ export default async function WorkspaceOverviewPage({
   // Yield across the whole workspace, and the same metric per endpoint (#44).
   // Both reads are workspace-scoped; the components are given the results
   // rather than the query, which is what `eslint.config.mjs` requires.
-  const [yieldReport, yieldByEndpoint] = await Promise.all([
+  const [yieldReport, yieldByEndpoint, setupFacts] = await Promise.all([
     readYield(workspace.id),
     readYieldByDimension(workspace.id, "endpoint"),
+    // The first-run checklist. Read from what the workspace already holds;
+    // `src/lib/workspaces/setup-checklist.ts` says which fact means which step.
+    readSetupFacts(workspace.id, endpoints, { mailConfigured: isMailConfigured() }),
   ]);
   const awaiting = endpoints.reduce((total, endpoint) => total + endpoint.awaitingCount, 0);
 
@@ -48,7 +55,8 @@ export default async function WorkspaceOverviewPage({
       {endpoints.length > 0 ? (
         <p className="mt-6 max-w-[60ch] text-base text-muted-foreground">
           {awaiting.toLocaleString("en-GB")}{" "}
-          {awaiting === 1 ? "submission is" : "submissions are"} awaiting a verdict.{" "}
+          {awaiting === 1 ? "submission is" : "submissions are"} awaiting a verdict (won,
+          lost or disqualified).{" "}
           <Link
             href={`/app/${workspace.slug}/submissions`}
             className="rounded-sm text-foreground underline decoration-border-control underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -58,6 +66,14 @@ export default async function WorkspaceOverviewPage({
           .
         </p>
       ) : null}
+
+      <SetupChecklist
+        className="mt-8"
+        slug={workspace.slug}
+        renderDomain={RENDER_DOMAIN}
+        docsUrl={`${SITE_URL.replace(/\/+$/, "")}/docs`}
+        facts={setupFacts}
+      />
 
       <YieldPanel
         className="mt-8"
@@ -89,10 +105,11 @@ export default async function WorkspaceOverviewPage({
         />
 
         {endpoints.length === 0 ? (
-          <EmptyState title="Nothing is pointed here yet.">
-            An endpoint is a URL your forms post to. Creating one takes a name and
-            nothing else — then you change a single attribute on a form you already
-            have, and the next person who submits it shows up in your inbox.
+          <EmptyState title="No endpoints yet.">
+            An endpoint is the web address your form sends its submissions to.
+            Creating one takes only a name. Then change one setting on a form you
+            already have, its action, and the next person who submits it shows up
+            in your inbox.
           </EmptyState>
         ) : (
           <ul className="divide-y divide-border">

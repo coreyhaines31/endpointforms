@@ -37,9 +37,10 @@ export const PRIMARY_NAV = [
 ] as const;
 
 /**
- * Every static indexable route, in sitemap order. The /glossary/[term] and
- * /spam/[method] children are generated from their own data modules rather
- * than listed here, so this stays a hand-maintained list of hand-made pages.
+ * Every static indexable route, in sitemap order. The /glossary/[term],
+ * /spam/[method] and /docs/[guide] children are generated from their own data
+ * modules rather than listed here, so this stays a hand-maintained list of
+ * hand-made pages.
  */
 export const MARKETING_ROUTES = [
   "/",
@@ -69,6 +70,8 @@ export const MARKETING_ROUTES = [
   "/tools/time-to-outcome-calculator",
   "/spam",
   "/glossary",
+  "/docs",
+  "/support",
   "/open-source",
   "/about",
   "/privacy",

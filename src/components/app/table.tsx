@@ -41,10 +41,13 @@ export function DataTable({
 export function Th({
   children,
   numeric,
+  hint,
   className,
 }: {
   children: React.ReactNode;
   numeric?: boolean;
+  /** A few plain words under a named term, from `src/lib/plain-terms.ts`. */
+  hint?: string;
   className?: string;
 }) {
   return (
@@ -53,6 +56,11 @@ export function Th({
       className={`border-b border-border px-4 py-2.5 font-mono text-label font-medium uppercase text-muted-foreground ${numeric ? "text-right" : "text-left"} ${className ?? ""}`}
     >
       {children}
+      {hint ? (
+        <span className="mt-0.5 block font-sans text-xs font-normal normal-case tracking-normal">
+          {hint}
+        </span>
+      ) : null}
     </th>
   );
 }

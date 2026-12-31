@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PLAIN_TERMS } from "@/lib/plain-terms";
 import { notFound } from "next/navigation";
 
 import { Container } from "@/components/container";
@@ -40,6 +41,9 @@ export default async function SplitTestsPage({
         </Link>
       </p>
       <h1 className="mt-4 text-h2">Hindsight</h1>
+      <p className="mt-3 max-w-[62ch] text-base text-foreground">
+        {PLAIN_TERMS.hindsight.long}
+      </p>
       <p className="mt-3 max-w-[62ch] text-base text-muted-foreground">
         Split tests ranked on Yield — what the submissions turned out to be worth
         — rather than on how many of them arrived. The result is not available at
