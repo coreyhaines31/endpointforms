@@ -62,7 +62,7 @@ body{margin:0;background:var(--background,#fcfcfa);color:var(--foreground,#15140
 .ef-404-eyebrow{margin:0;font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:.6875rem;line-height:1.2;letter-spacing:.1em;font-weight:500;text-transform:uppercase;color:var(--muted-foreground,#6a685e)}
 .ef-404-heading{margin:1rem 0 0;font-size:2rem;line-height:1.15;letter-spacing:-.022em;font-weight:600;text-wrap:balance}
 .ef-404-body{margin:1rem 0 0;max-width:52ch;font-size:1rem;line-height:1.65;color:var(--muted-foreground,#6a685e)}
-.ef-404-more{margin:2rem 0 0;font-size:.875rem}
+.ef-404-more{margin:2rem 0 0;display:flex;flex-wrap:wrap;gap:.75rem 1.5rem;font-size:.875rem}
 .ef-404-link{color:var(--foreground,#15140f);text-decoration:underline;text-underline-offset:4px}
 @media (prefers-color-scheme:dark){
 body{background:var(--background,#0b0b09);color:var(--foreground,#f6f5f0)}
@@ -90,11 +90,25 @@ export default function NotFound() {
             crosses from one root layout into another, which the router cannot
             soft-navigate anyway: this is a full document load either way, so
             the anchor is not even losing anything.
+
+            Relative paths on purpose: this renders on the form and app hosts
+            too, and `src/lib/hosts.ts` sends each of these to the host that
+            serves it (marketing paths to the site, `/login` to the app).
           */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          {/* eslint-disable @next/next/no-html-link-for-pages */}
           <a href="/" className="ef-404-link">
             Go to the homepage
           </a>
+          <a href="/tools" className="ef-404-link">
+            Free tools
+          </a>
+          <a href="/the-dishonest-dashboard" className="ef-404-link">
+            The argument
+          </a>
+          <a href="/login" className="ef-404-link">
+            Sign in
+          </a>
+          {/* eslint-enable @next/next/no-html-link-for-pages */}
         </p>
       </main>
     </>
