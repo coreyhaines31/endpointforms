@@ -117,5 +117,10 @@
     "server-only": "^0.0.1",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2",
+    "systeminformation": "^5.33.47",
+    "@modelcontextprotocol/sdk": "^1.32.3"
   }
 }
