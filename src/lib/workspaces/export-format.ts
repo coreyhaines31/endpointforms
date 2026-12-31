@@ -1,3 +1,4 @@
+import { isSpam } from "../spam/flag.ts";
 import { formatValue } from "../submission-values.ts";
 import { refreshOwnedFileRefsIn, type OwnedFiles } from "../uploads/links.ts";
 import { collectFileRefs, isStoredFileRef } from "../uploads/types.ts";
@@ -114,6 +115,15 @@ export function toJson(rows: SubmissionExportRow[]): string {
         submittedAt: row.submittedAt.toISOString(),
         origin: row.origin,
         originReasons: row.originReasons,
+        // `flagged` is the same yes/no the inbox badge and the [Spam] email
+        // subject use: a score over the bar or a person's "spam", unless a
+        // person said "not spam". `state` and `score` are the raw facts.
+        spam: {
+          flagged: isSpam(row.spamState),
+          state: row.spamState,
+          score: row.spamScore,
+          reasons: row.spamReasons,
+        },
         verdict: row.verdict,
         verdictValue: row.verdictValue,
         verdictCurrency: row.verdictCurrency,
@@ -158,6 +168,9 @@ const FIXED_COLUMNS = [
   "endpoint_id",
   "origin",
   "origin_score",
+  "spam_flagged",
+  "spam_state",
+  "spam_score",
   "verdict",
   "verdict_value",
   "verdict_currency",
@@ -229,6 +242,9 @@ export function toCsv(rows: SubmissionExportRow[]): string {
       row.endpointPublicId,
       row.origin,
       String(originScore(row)),
+      String(isSpam(row.spamState)),
+      row.spamState,
+      String(row.spamScore),
       row.verdict,
       row.verdictValue ?? "",
       row.verdictCurrency ?? "",

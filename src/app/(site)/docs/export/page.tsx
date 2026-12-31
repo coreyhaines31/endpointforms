@@ -18,7 +18,7 @@ export default function ExportPage() {
         <li>Open <strong>Submissions</strong>.</li>
         <li>
           Optionally, filter first: by endpoint, date range, how a submission arrived, its
-          outcome, or words in its answers. The export contains exactly what the filter
+          outcome, whether it is spam, or words in its answers. The export contains exactly what the filter
           shows.
         </li>
         <li>Press <strong>Export CSV</strong> or <strong>Export JSON</strong>.</li>
@@ -47,7 +47,19 @@ export default function ExportPage() {
           export creates fresh ones.
         </li>
         <li>Email verification results, when that is switched on for the endpoint.</li>
+        <li>
+          Spam: <code>spam_flagged</code> is <code>true</code> when the submission counts
+          as spam, the same as the Spam mark in the inbox. <code>spam_state</code> says
+          why: <code>flagged</code> by the spam checks, <code>confirmed_spam</code> or{" "}
+          <code>not_spam</code> when you marked it, or <code>clear</code>.{" "}
+          <code>spam_score</code> is the points the checks added up. To leave spam out,
+          choose <strong>Hide spam</strong> in the filter before exporting.
+        </li>
       </ul>
+      <p>
+        The JSON file has the same details, with the spam result under{" "}
+        <code>spam</code> and each check it ran.
+      </p>
       <p>
         The file opens cleanly in Excel, Google Sheets and Numbers, including names with
         accents and other non-English characters.
