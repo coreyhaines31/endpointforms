@@ -89,8 +89,11 @@ export type SchemaBuilderProps = {
   /** The newest version, when it is not the live one. */
   draft: BuilderVersion | null;
   versions: VersionSummary[];
-  /** `https://{render domain}/f/{publicId}` — where the hosted form lives. */
-  formUrl: string;
+  /**
+   * `https://{render domain}/f/{publicId}` — where the hosted form lives. Null
+   * when there is no live form to open, as in the public demo.
+   */
+  formUrl: string | null;
   /**
    * The registrable domain forms are served from (docs/05 §4.4).
    *

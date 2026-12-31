@@ -29,6 +29,7 @@ export default function DemoLayout({ children }: { children: React.ReactNode }) 
           </p>
           <Link
             href={SIGNUP_PATH}
+            prefetch={false}
             className="signal-fill inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-md pl-3.5 pr-3 text-sm font-medium transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:self-auto"
           >
             Start free
@@ -55,6 +56,7 @@ export default function DemoLayout({ children }: { children: React.ReactNode }) 
               <p className="mt-1 text-sm text-muted-foreground">{FREE_NOTE}</p>
               <Link
                 href={SIGNUP_PATH}
+                prefetch={false}
                 data-demo-allow
                 className="mt-3 inline-flex h-9 items-center rounded-md border border-border-control px-3 text-sm font-medium text-foreground hover:bg-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >

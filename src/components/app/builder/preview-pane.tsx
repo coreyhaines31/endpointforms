@@ -84,8 +84,10 @@ export function PreviewPane({
       </div>
 
       <p className="mt-2 text-sm text-muted-foreground">
-        Drawn by the same code as the hosted form, from the draft as it stands. It
-        is not interactive here — open the live form to fill it in.
+        Drawn by the same code as the hosted form, from the draft as it stands.
+        {liveUrl
+          ? " It is not interactive here — open the live form to fill it in."
+          : " It is not interactive here."}
       </p>
 
       {document.fields.length === 0 ? (
