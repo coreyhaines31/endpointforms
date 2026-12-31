@@ -1,6 +1,8 @@
 import { parseConfig } from "../config.ts";
 import { isMailConfigured, sendMail, MAIL_NOT_CONFIGURED } from "../mail.ts";
 import { serialisePayload } from "../payload.ts";
+import { isSpam } from "../../spam/flag.ts";
+import type { SpamState } from "../../spam/types.ts";
 import type { Adapter, AdapterContext, AdapterResult, SubmissionPayload } from "../types.ts";
 
 /**
@@ -57,7 +59,10 @@ export async function deliverEmail(context: AdapterContext): Promise<AdapterResu
     };
   }
 
-  const subject = config.subject?.trim() || defaultSubject(context.payload);
+  const subject = notificationSubject(
+    config.subject?.trim() || defaultSubject(context.payload),
+    context.spamState,
+  );
   const text = textBody(context.payload);
 
   const result = await sendMail(
@@ -96,6 +101,19 @@ function defaultSubject(payload: SubmissionPayload): string {
   const who = firstString(payload.submission.values, ["name", "full_name", "fullName", "email"]);
   const prefix = payload.delivery.test ? "[Test] " : "";
   return `${prefix}${stamp} submission — ${payload.endpoint.name}${who ? ` — ${who}` : ""}`;
+}
+
+/**
+ * The subject, with `[Spam] ` in front when the submission counts as spam.
+ *
+ * Applied to a custom subject too: an owner who wrote their own subject line
+ * still needs to tell a flagged lead from a real one in their inbox list. The
+ * email is still sent either way — flagging marks a lead, it never withholds
+ * one — so the marker is how a filter rule in someone's mail client can sort
+ * these without us deciding for them.
+ */
+export function notificationSubject(subject: string, spamState: SpamState | undefined): string {
+  return spamState !== undefined && isSpam(spamState) ? `[Spam] ${subject}` : subject;
 }
 
 /** The address a reply should reach, if the form collected one. */

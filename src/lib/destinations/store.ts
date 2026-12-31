@@ -13,6 +13,7 @@ import {
   submissions,
 } from "../../db/schema.ts";
 import { readStoredDocument } from "../schema/format.ts";
+import type { SpamState } from "../spam/types.ts";
 import { emailDeliveryWorkspaces } from "../email-verification/delivery.ts";
 import { redactConfig } from "./config.ts";
 import { decideRetry } from "./retry.ts";
@@ -443,6 +444,8 @@ export type DeliveryJob = {
    * submitter made up.
    */
   declaredFields: string[] | null;
+  /** The submission's spam state as of this delivery, read fresh for every attempt. */
+  spamState: SpamState;
 };
 
 /**
@@ -478,6 +481,7 @@ export async function loadDeliveryJob(
         clickIds: submissions.clickIds,
         referrer: submissions.referrer,
         schemaVersionId: submissions.schemaVersionId,
+        spamState: submissions.spamState,
         endpointId: submissions.endpointId,
         endpointPublicId: endpoints.publicId,
         endpointName: endpoints.name,
@@ -550,6 +554,7 @@ export async function loadDeliveryJob(
         row.schemaFields === null
           ? null
           : (readStoredDocument(row.schemaFields)?.fields.map((field) => field.key) ?? null),
+      spamState: row.spamState,
       destinations: targets
         .filter((target) => options.includeDisabled === true || target.enabled)
         .map((target) => ({

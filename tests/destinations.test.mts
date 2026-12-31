@@ -56,6 +56,7 @@ import { DestinationConfigError, parseConfig } from "../src/lib/destinations/con
 import { createCipheriv, randomBytes } from "node:crypto";
 import { decrypt, isEncrypted, openUnboundV1 } from "../src/lib/crypto/encrypt.ts";
 import type { SubmissionPayload } from "../src/lib/destinations/types.ts";
+import type { SpamState } from "../src/lib/spam/types.ts";
 
 // Plain `node` leaves NODE_ENV unset, which the encryption module treats as
 // production and refuses without a key — deliberately, because the migration
@@ -1051,6 +1052,28 @@ console.log("\nemail adapter");
   });
   const testSubject = JSON.parse(String(testCalls[0].init.body)).subject;
   ok("marks a test delivery in the subject", /^\[Test\]/.test(testSubject), testSubject);
+
+  // The spam marker (lead-quality workflow). Read from the delivery context,
+  // never from the payload, so webhook receivers see no change at all.
+  const subjectFor = async (spamState: SpamState | undefined, custom?: string) => {
+    const { impl: spamImpl, calls: spamCalls } = fakeFetch({ status: 200 });
+    const result = await deliverEmail({
+      workspaceId: WS,
+      destinationName: "Sales inbox",
+      payload: payload(),
+      config: custom ? { ...config, subject: custom } : config,
+      fetchImpl: spamImpl,
+      spamState,
+    });
+    return { ok: result.ok, subject: JSON.parse(String(spamCalls[0].init.body)).subject as string };
+  };
+  const flagged = await subjectFor("flagged");
+  ok("a flagged submission is still emailed", flagged.ok);
+  ok("with [Spam] in front of the usual subject", /^\[Spam\] Unverified submission — Contact form/.test(flagged.subject), flagged.subject);
+  t("an owner-confirmed spam gets it on a custom subject too", (await subjectFor("confirmed_spam", "New lead")).subject, "[Spam] New lead");
+  ok("a person's Not spam removes it", !/Spam/.test((await subjectFor("not_spam")).subject));
+  ok("a clear submission has none", !/Spam/.test((await subjectFor("clear")).subject));
+  ok("nor does a delivery with no spam state, such as a test", !/Spam/.test((await subjectFor(undefined)).subject));
 
   const rejected = await deliverEmail({
     workspaceId: WS,

@@ -286,6 +286,7 @@ async function attemptDelivery(
       fetchImpl: options.fetchImpl,
       timeoutMs: options.timeoutMs,
       declaredFields: job.declaredFields,
+      spamState: job.spamState,
     });
   } catch (error) {
     result = {
