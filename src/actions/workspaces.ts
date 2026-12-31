@@ -11,6 +11,7 @@ import {
   createWorkspace,
   removeMember,
   renameWorkspace,
+  transferOwnership,
 } from "@/lib/workspaces/queries";
 import { SLUG_MESSAGES, validateWorkspaceSlug } from "@/lib/workspaces/slug";
 import { deleteWorkspace } from "@/lib/workspaces/delete";
@@ -100,6 +101,47 @@ export async function removeMemberAction(
 
   revalidatePath(`/app/${access.workspace.slug}/members`);
   return formSuccess("Removed.");
+}
+
+/**
+ * Makes another member the owner, and the caller a regular member.
+ *
+ * Owners only, and only when the workspace's URL name was typed exactly, the
+ * same confirmation deleting a workspace takes. The target is a membership id
+ * from the form, which `transferOwnership` looks up inside this workspace only,
+ * and it checks the caller's owner role again inside the same transaction.
+ */
+export async function transferOwnershipAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const user = await requireUser();
+  const access = await requireOwner(String(formData.get("slug") ?? ""));
+  if ("error" in access) return access.error;
+
+  const membershipId = String(formData.get("membershipId") ?? "");
+  if (!membershipId) return formError("Choose who to hand the workspace to.");
+
+  if (String(formData.get("confirm") ?? "").trim() !== access.workspace.slug) {
+    return formError(`Type ${access.workspace.slug} exactly to confirm.`);
+  }
+
+  const result = await transferOwnership(access.workspace.id, user.id, membershipId);
+  if (!result.ok) {
+    return formError(
+      {
+        "not-owner": "Only an owner can transfer this workspace.",
+        "not-found": "That person is no longer a member.",
+        self: "You already own this workspace. Choose someone else.",
+        "already-owner": "They’re already an owner.",
+      }[result.reason],
+    );
+  }
+
+  // The role shows in the workspace switcher and gates every owner control in
+  // this workspace's pages, so the whole layout is stale, not just this page.
+  revalidatePath("/app", "layout");
+  return formSuccess("Done. They own the workspace now, and you’re a member.");
 }
 
 /**

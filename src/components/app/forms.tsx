@@ -29,6 +29,7 @@ import {
   createWorkspaceAction,
   removeMemberAction,
   renameWorkspaceAction,
+  transferOwnershipAction,
 } from "@/actions/workspaces";
 import { suggestSlug } from "@/lib/workspaces/slug";
 import { cn } from "@/lib/utils";
@@ -676,6 +677,70 @@ export function RemoveMemberForm({
         Remove
       </QuietSubmit>
       <InlineMessage state={state} />
+    </form>
+  );
+}
+
+/**
+ * Hands the workspace to another member.
+ *
+ * Confirmed the way deleting a workspace is: the button stays disabled until
+ * someone is chosen and the workspace's URL name is typed, and the server
+ * action checks both again.
+ */
+export function TransferOwnershipForm({
+  slug,
+  candidates,
+}: {
+  slug: string;
+  candidates: { membershipId: string; label: string }[];
+}) {
+  const [state, action] = useActionState(transferOwnershipAction, idleFormState);
+  const [membershipId, setMembershipId] = useState("");
+  const [typed, setTyped] = useState("");
+  const ready = membershipId !== "" && typed.trim() === slug;
+
+  return (
+    <form action={action} noValidate>
+      <input type="hidden" name="slug" value={slug} />
+      <div className="flex flex-col">
+        <label htmlFor="transfer-to" className="text-sm font-medium text-foreground">
+          New owner
+        </label>
+        <Select
+          id="transfer-to"
+          name="membershipId"
+          value={membershipId}
+          onChange={(event) => setMembershipId(event.target.value)}
+        >
+          <option value="" disabled>
+            Choose a member
+          </option>
+          {candidates.map((candidate) => (
+            <option key={candidate.membershipId} value={candidate.membershipId}>
+              {candidate.label}
+            </option>
+          ))}
+        </Select>
+      </div>
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="flex-1">
+          <Field
+            label={`Type ${slug} to confirm`}
+            name="confirm"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={typed}
+            onChange={(event) => setTyped(event.target.value)}
+            invalid={state.status === "error"}
+          />
+        </div>
+        <SubmitButton pendingLabel="Transferring…" variant="destructive" disabled={!ready}>
+          Transfer ownership
+        </SubmitButton>
+      </div>
+      <FormMessage state={state} />
     </form>
   );
 }
