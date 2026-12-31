@@ -21,19 +21,36 @@ export default function ThankYouPage() {
         After someone submits your form, their browser goes to a thank-you page. By
         default that is ours: a short page that says the response was sent. To send them
         to a page on your own site instead, which is also where most people fire a
-        conversion pixel, add one hidden field.
+        conversion pixel, set it on the endpoint in the app, or add one hidden field to
+        your form.
       </p>
 
-      <h2>Add a hidden _redirect field</h2>
+      <h2>Set it in the app</h2>
+      <ol>
+        <li>Open <strong>Endpoints</strong> and choose the endpoint.</li>
+        <li>
+          Under <strong>Thank-you page</strong>, paste the full address of your page,
+          starting with <code>https://</code>.
+        </li>
+        <li>Press <strong>Save</strong>.</li>
+      </ol>
+      <p>
+        It applies to the form we host and to your own HTML forms that post to the
+        endpoint. To go back to our page, press <strong>Use the default page</strong>.
+        Only addresses starting with <code>https://</code> or <code>http://</code> are
+        accepted.
+      </p>
+
+      <h2>Or add a hidden _redirect field</h2>
       <p>
         Put this inside your form, with the full address of your thank-you page as the
         value:
       </p>
       <CopyBlock label="Form with a thank-you redirect" code={form} />
       <p>
-        That is the only setting. There is no thank-you page option in the app, so the
-        field is how you choose, form by form. A <code>_next</code> field does the same
-        thing, so a form moved from Formspree keeps working.
+        The field wins over the setting in the app, so you can send one form somewhere
+        different from the rest. A <code>_next</code> field does the same thing, so a
+        form moved from Formspree keeps working.
       </p>
 
       <h2>Rules that keep it working</h2>
@@ -59,9 +76,11 @@ export default function ThankYouPage() {
 
       <h2>Forms we host</h2>
       <p>
-        A form built in Endpoint Forms always shows its own thank-you message after
-        submitting, in place, including when it is embedded on your site. The{" "}
-        <code>_redirect</code> field is for forms on your own pages.
+        A form built in Endpoint Forms shows its own thank-you message after submitting,
+        unless you set a thank-you page in the app, in which case people go there. When
+        the form is embedded on your site, it keeps showing its message inside the embed,
+        because most sites cannot be opened inside one. The <code>_redirect</code> field
+        is for forms on your own pages.
       </p>
 
       <h2>Submitting with JavaScript</h2>

@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import {
   createEndpointAction,
   renameEndpointAction,
   setEndpointArchivedAction,
+  setThankYouUrlAction,
 } from "@/actions/endpoints";
 import { idleFormState } from "@/actions/form-state";
 import { Field, FormMessage, SubmitButton } from "@/components/app/forms";
@@ -99,6 +100,68 @@ export function RenameEndpointForm({
  * sentence beside it says what archiving actually stops. A destructive-looking
  * button over a non-destructive act trains people to distrust the labels.
  */
+export function ThankYouUrlForm({
+  slug,
+  publicId,
+  thankYouUrl,
+}: {
+  slug: string;
+  publicId: string;
+  thankYouUrl: string | null;
+}) {
+  const [state, action] = useActionState(setThankYouUrlAction, idleFormState);
+  // Controlled, because React resets an uncontrolled form after its action
+  // runs: a refused address would vanish from the field while the sentence
+  // under it still talks about it.
+  const [value, setValue] = useState(thankYouUrl ?? "");
+
+  // `noValidate` and a text input rather than `type="url"`, so every address
+  // reaches the server's check and its sentence. The browser's own URL check
+  // accepts `javascript:` and would explain nothing when it refused.
+  return (
+    <form
+      action={(formData) => {
+        if (formData.get("intent") === "clear") setValue("");
+        action(formData);
+      }}
+      noValidate
+    >
+      <input type="hidden" name="slug" value={slug} />
+      <input type="hidden" name="publicId" value={publicId} />
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <div className="flex-1">
+          <Field
+            label="Thank-you page address"
+            name="thankYouUrl"
+            inputMode="url"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="https://www.yoursite.com/thank-you"
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            invalid={state.status === "error"}
+            hint="The full address, starting with https://. Leave it empty to use our default page."
+          />
+        </div>
+        {/* Same offset as CreateEndpointForm: puts the button on the input's row. */}
+        <div className="flex gap-3 sm:mt-[31px]">
+          <SubmitButton pendingLabel="Saving…" variant="quiet">
+            Save
+          </SubmitButton>
+          {thankYouUrl ? (
+            <SubmitButton pendingLabel="Saving…" variant="quiet" name="intent" value="clear">
+              Use the default page
+            </SubmitButton>
+          ) : null}
+        </div>
+      </div>
+
+      <FormMessage state={state} />
+    </form>
+  );
+}
+
 export function ArchiveEndpointForm({
   slug,
   publicId,

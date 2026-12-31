@@ -3,6 +3,7 @@ import { finishEmailDelivery, pendingEmailDeliveries, prepareEmailDelivery } fro
 import { buildPayload, sampleSource, serialisePayload } from "./payload.ts";
 import { decideRetry } from "./retry.ts";
 import { deliveryIdFor } from "./signature.ts";
+import { submissionAppUrl } from "../site.ts";
 import {
   beginAttempt,
   claimDueRetries,
@@ -286,6 +287,8 @@ async function attemptDelivery(
       fetchImpl: options.fetchImpl,
       timeoutMs: options.timeoutMs,
       declaredFields: job.declaredFields,
+      spamState: job.spamState,
+      submissionUrl: submissionAppUrl(job.workspaceSlug, job.source.submissionPublicId),
     });
   } catch (error) {
     result = {

@@ -4,7 +4,11 @@ import { notFound } from "next/navigation";
 
 import { Container } from "@/components/container";
 import { EmptyState, Panel, PanelBody, PanelHeader } from "@/components/app/panel";
-import { ArchiveEndpointForm, RenameEndpointForm } from "@/components/app/endpoint-forms";
+import {
+  ArchiveEndpointForm,
+  RenameEndpointForm,
+  ThankYouUrlForm,
+} from "@/components/app/endpoint-forms";
 import { EndpointSnippet } from "@/components/app/endpoint-snippet";
 import { EmailVerificationSettingsForm } from "@/components/app/email-verification-settings";
 import { getEmailSettings } from "@/lib/email-verification/settings";
@@ -12,6 +16,8 @@ import { ProvenanceChip } from "@/components/provenance-chip";
 import { DataTable, Td, Th } from "@/components/app/table";
 import { RelativeTime } from "@/components/app/time";
 import { VerdictChip } from "@/components/app/verdict-chip";
+import { SpamChip } from "@/components/app/spam-chip";
+import { isSpam } from "@/lib/spam/flag";
 import { YieldPanel } from "@/components/app/yield-panel";
 import { DeliveryAlert, HealthChip } from "@/components/app/destinations-health";
 import { NowhereChip, ReachAlert } from "@/components/app/reach-alert";
@@ -152,6 +158,26 @@ export default async function EndpointDetailPage({
       </Panel>
 
       <Panel className="mt-6">
+        <PanelHeader
+          title="Thank-you page"
+          description="Where people go after they submit. Use your own page to show your message or fire a conversion pixel."
+        />
+        <PanelBody>
+          <ThankYouUrlForm
+            slug={workspace.slug}
+            publicId={endpoint.publicId}
+            thankYouUrl={endpoint.thankYouUrl}
+          />
+          <p className="mt-4 max-w-[64ch] text-sm text-muted-foreground">
+            Applies to the form we host and to your own HTML forms. A form that sends its
+            own <code className="font-mono">_redirect</code> field still goes there
+            instead. Embedded hosted forms keep their thank-you message inside the embed,
+            and forms sent with JavaScript get a JSON answer, as before.
+          </p>
+        </PanelBody>
+      </Panel>
+
+      <Panel className="mt-6">
         <PanelHeader title="Email verification" description="Optional Truelist checks before submissions reach your destinations. Every submission stays in your inbox." />
         <PanelBody><EmailVerificationSettingsForm slug={workspace.slug} publicId={endpoint.publicId} settings={emailSettings} /></PanelBody>
       </Panel>
@@ -251,6 +277,11 @@ export default async function EndpointDetailPage({
                   </Td>
                   <Td>
                     {summariseValues(row.values)}
+                    {isSpam(row.spamState) ? (
+                      <span className="mt-1.5 block">
+                        <SpamChip state={row.spamState} score={row.spamScore} />
+                      </span>
+                    ) : null}
                     {row.deliveredNowhere ? (
                       <span className="mt-1.5 block">
                         <NowhereChip />

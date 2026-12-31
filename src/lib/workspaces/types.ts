@@ -85,7 +85,10 @@ export type EndpointListItem = {
   lastSubmissionAt: Date | null;
 };
 
-export type EndpointDetail = EndpointListItem;
+export type EndpointDetail = EndpointListItem & {
+  /** The thank-you page set in the app, or null for the default. */
+  thankYouUrl: string | null;
+};
 
 // ---------------------------------------------------------------------------
 // Submissions (#40)
@@ -111,8 +114,8 @@ export type SubmissionFilters = {
   origin: OriginState[];
   verdict: SubmissionVerdict[];
   /**
-   * Spam state (#31). Optional because the inbox has no control for it yet;
-   * the agent API (#133) filters on it, and an absent list narrows nothing.
+   * Spam state (#31). The inbox sets it from its hide/only spam control; the
+   * agent API (#133) filters on any states. An absent list narrows nothing.
    */
   spam?: SpamState[];
   from: Date | null;

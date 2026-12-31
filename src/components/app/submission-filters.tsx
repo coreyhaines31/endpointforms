@@ -2,6 +2,7 @@ import { ChevronDown } from "lucide-react";
 import { PLAIN_TERMS } from "@/lib/plain-terms";
 import Link from "next/link";
 
+import { spamViewOf } from "@/lib/spam/flag";
 import type { EndpointListItem, SubmissionFilters } from "@/lib/workspaces/types";
 
 /**
@@ -30,6 +31,13 @@ const VERDICTS = [
   { value: "won", label: "Won" },
   { value: "lost", label: "Lost" },
   { value: "disqualified", label: "Disqualified" },
+] as const;
+
+// The empty value is "no filter", which `parseSubmissionFilters` reads as such.
+const SPAM_OPTIONS = [
+  { value: "", label: "Show all" },
+  { value: "hide", label: "Hide spam" },
+  { value: "only", label: "Only spam" },
 ] as const;
 
 export function SubmissionFilterBar({
@@ -114,7 +122,7 @@ export function SubmissionFilterBar({
         </label>
       </div>
 
-      <div className="mt-5 grid gap-5 sm:grid-cols-2">
+      <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <CheckGroup
           legend="Origin"
           hint={PLAIN_TERMS.origin.short}
@@ -129,6 +137,18 @@ export function SubmissionFilterBar({
             name="verdict"
             options={VERDICTS}
             selected={filters.verdict as readonly string[]}
+          />
+        )}
+        {/* Unfinished visits are never scored for spam, so the control only
+            exists on the submissions lane — for the same reason as Verdict. */}
+        {onPartials ? null : (
+          <CheckGroup
+            legend="Spam"
+            hint="Flagged by the spam checks or marked spam by you."
+            name="spam"
+            type="radio"
+            options={SPAM_OPTIONS}
+            selected={[spamViewOf(filters.spam) ?? ""]}
           />
         )}
       </div>
@@ -158,6 +178,7 @@ function CheckGroup({
   legend,
   hint,
   name,
+  type = "checkbox",
   options,
   selected,
 }: {
@@ -165,6 +186,8 @@ function CheckGroup({
   /** Plain words under a named term, from `src/lib/plain-terms.ts`. */
   hint?: string;
   name: string;
+  /** `radio` when exactly one option applies, as with the spam view. */
+  type?: "checkbox" | "radio";
   options: readonly { value: string; label: string }[];
   selected: readonly string[];
 }) {
@@ -185,7 +208,7 @@ function CheckGroup({
             className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-sm text-muted-foreground transition-colors has-[:checked]:border-border-control has-[:checked]:bg-sunken has-[:checked]:text-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
           >
             <input
-              type="checkbox"
+              type={type}
               name={name}
               value={option.value}
               defaultChecked={selected.includes(option.value)}

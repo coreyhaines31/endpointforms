@@ -11,9 +11,17 @@
  * parser strips tabs and newlines before it reads the value, so `/\t/evil.example`
  * starts with a single slash as a string and resolves to `https://evil.example/`
  * as a URL.
+ *
+ * The second half is the endpoint's thank-you page setting, the other place a
+ * value someone typed decides where a browser goes next.
  */
 
 import { safeNextPath } from "../src/actions/form-state.ts";
+import {
+  checkThankYouUrl,
+  defaultThanksUrl,
+  resolveThanksTarget,
+} from "../src/lib/ingest/respond.ts";
 
 let pass = 0;
 let fail = 0;
@@ -80,6 +88,95 @@ check("hash is kept", "/app#section", "/app#section");
 check("query and hash together", "/app/acme?tab=forms#top", "/app/acme?tab=forms#top");
 check("encoded path segment is kept", "/app/invitations/abc%20def", "/app/invitations/abc%20def");
 check("custom fallback does not replace a good path", "/app/acme", "/app/acme", "/login");
+
+// ---------------------------------------------------------------------------
+// The endpoint's thank-you page setting (src/lib/ingest/respond.ts)
+// ---------------------------------------------------------------------------
+
+function same(name: string, got: unknown, want: unknown) {
+  if (JSON.stringify(got) === JSON.stringify(want)) {
+    pass += 1;
+    console.log(`  PASS  ${name}`);
+  } else {
+    fail += 1;
+    console.log(`  FAIL  ${name}\n        want ${JSON.stringify(want)}\n        got  ${JSON.stringify(got)}`);
+  }
+}
+
+const refused = (value: string) => {
+  const result = checkThankYouUrl(value);
+  return result.ok ? `accepted as ${result.url}` : "refused";
+};
+
+console.log("\nthank-you setting: refused on save");
+for (const [name, value] of [
+  ["javascript:", "javascript:alert(document.cookie)"],
+  ["javascript: in capitals", "JavaScript:alert(1)"],
+  ["javascript: with a tab the URL parser strips", "java\tscript:alert(1)"],
+  ["javascript: behind leading spaces", "   javascript:alert(1)"],
+  ["data:", "data:text/html,<script>alert(1)</script>"],
+  ["vbscript:", "vbscript:msgbox(1)"],
+  ["file:", "file:///etc/passwd"],
+  ["ftp:", "ftp://acme.example/thanks"],
+  ["protocol-relative", "//evil.example/phish"],
+  ["protocol-relative behind a space", " //evil.example/phish"],
+  ["backslashes", "\\\\evil.example"],
+  ["slash backslash", "/\\evil.example"],
+  ["a relative path, which would mean our domain", "/thank-you"],
+  ["a bare host with no scheme", "www.yoursite.com/thank-you"],
+  ["a header-splitting attempt", "https://acme.example/thanks\r\nSet-Cookie: a=b"],
+  ["a line feed alone", "https://acme.example/\nthanks"],
+  ["an absurd length", `https://acme.example/${"a".repeat(2100)}`],
+] as const) {
+  same(name, refused(value), "refused");
+}
+const why = checkThankYouUrl("javascript:alert(1)");
+same("with a sentence a person can act on", !why.ok && /https:\/\//.test(why.message), true);
+const relative = checkThankYouUrl("/thank-you");
+same("a relative path is told to use the full address", !relative.ok && /full address/.test(relative.message), true);
+
+console.log("\nthank-you setting: accepted on save");
+same("a full https address", checkThankYouUrl("https://www.yoursite.com/thank-you"), { ok: true, url: "https://www.yoursite.com/thank-you" });
+same("trimmed, with its query kept", checkThankYouUrl("  https://acme.example/thanks?plan=pro  "), { ok: true, url: "https://acme.example/thanks?plan=pro" });
+same("http, normalised the way the redirect sends it", checkThankYouUrl("http://acme.example"), { ok: true, url: "http://acme.example/" });
+same("another host than ours, because the owner chose it", checkThankYouUrl("https://other-site.example/done"), { ok: true, url: "https://other-site.example/done" });
+same("empty clears it", checkThankYouUrl("   "), { ok: true, url: null });
+
+console.log("\nthank-you setting: where the browser goes");
+const request = (headers: Record<string, string> = {}) =>
+  new Request("https://forms.endpointforms.test/e/abc123", { method: "POST", headers });
+const thanks = defaultThanksUrl(request());
+const SAVED = "https://www.yoursite.com/thank-you";
+same("no _redirect: the saved page", resolveThanksTarget(request(), { requested: null, configured: SAVED }), SAVED);
+same(
+  "an explicit _redirect still wins on a plain post",
+  resolveThanksTarget(request({ origin: "https://acme.example" }), { requested: "https://acme.example/own", configured: SAVED }),
+  "https://acme.example/own",
+);
+same(
+  "and keeps its own host check, setting or not",
+  resolveThanksTarget(request({ origin: "https://acme.example" }), { requested: "https://evil.example/phish", configured: SAVED }),
+  thanks,
+);
+same(
+  "the hosted form's own thank-you page gives way to the setting",
+  resolveThanksTarget(request(), { requested: "/f/abc123/thanks", configured: SAVED, preferSetting: true }),
+  SAVED,
+);
+same(
+  "and is used as before when nothing is saved",
+  resolveThanksTarget(request(), { requested: "/f/abc123/thanks", configured: null, preferSetting: true }),
+  "https://forms.endpointforms.test/f/abc123/thanks",
+);
+// Written to the column without going through the app: checked again, and a
+// bad value falls back to exactly what would happen without a setting.
+same("a stored javascript: is never sent", resolveThanksTarget(request(), { requested: null, configured: "javascript:alert(1)" }), thanks);
+same("nor a stored //evil.example", resolveThanksTarget(request(), { requested: null, configured: "//evil.example" }), thanks);
+same(
+  "nor a stored relative path, even on the hosted form",
+  resolveThanksTarget(request(), { requested: "/f/abc123/thanks", configured: "/elsewhere", preferSetting: true }),
+  "https://forms.endpointforms.test/f/abc123/thanks",
+);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail > 0) process.exit(1);

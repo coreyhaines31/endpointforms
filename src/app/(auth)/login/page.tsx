@@ -49,9 +49,9 @@ function redirectedError(error?: string, code?: string): string | null {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string; code?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; code?: string; deleted?: string }>;
 }) {
-  const { next: rawNext, error, code } = await searchParams;
+  const { next: rawNext, error, code, deleted } = await searchParams;
   const next = safeNextPath(rawNext);
   const redirected = redirectedError(error, code);
 
@@ -74,6 +74,17 @@ export default async function LoginPage({
         </Link>
         .
       </p>
+
+      {/* Where deleting an account lands (src/actions/account.ts). A plain
+          status, not an error: it is the thing that was asked for. */}
+      {deleted === "1" && !redirected ? (
+        <p
+          role="status"
+          className="mt-6 rounded-md border border-border bg-sunken px-4 py-3 text-sm text-foreground"
+        >
+          Your account was deleted and you have been signed out everywhere.
+        </p>
+      ) : null}
 
       {redirected ? (
         <p

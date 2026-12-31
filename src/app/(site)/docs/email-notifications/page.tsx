@@ -25,8 +25,16 @@ export default function EmailNotificationsPage() {
           person’s name or email.
         </li>
         <li>
+          A submission flagged as spam is still emailed, with <code>[Spam]</code> at the
+          start of the subject, so you can filter it in your mail app.
+        </li>
+        <li>
           The body lists every field that was submitted, and the UTM source and campaign
           when the submission has them.
+        </li>
+        <li>
+          <strong>Open in Endpoint Forms</strong> takes you to the submission in the app,
+          where you can see how it arrived, its spam checks and its outcome.
         </li>
         <li>
           <strong>Replying goes to the person who filled in the form</strong>, when the

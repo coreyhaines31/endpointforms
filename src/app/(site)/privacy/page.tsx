@@ -27,7 +27,7 @@ export default function PrivacyPage() {
   return (
     <main className="flex flex-1 flex-col pb-[clamp(4rem,9vw,7rem)]">
       <PageHeader
-        eyebrow="Legal · Last updated 2026-12-04"
+        eyebrow="Legal · Last updated 2026-12-31"
         title="Privacy"
         lead={
           <>
@@ -162,7 +162,8 @@ export default function PrivacyPage() {
           <h2>How long we keep it</h2>
           <p>
             Account data lasts as long as the account. Submissions and partial answers last
-            until we delete the workspace at your request. Files attached to a submission are
+            until the workspace is deleted, which an owner can do in the workspace’s settings
+            or ask us to do. Files attached to a submission are
             deleted 90 days after upload; the file’s name, size and checksum stay so the
             submission can show what was there. Deleting a submission through the API
             removes it from the inbox, exports, the API and reports, but the row stays in the
@@ -173,9 +174,15 @@ export default function PrivacyPage() {
           <h2>Your rights, and how to use them</h2>
           <p>
             You can export submissions from inside the app, and delete them through the API.
-            For anything else &mdash; a copy of what we hold, a correction, erasing
-            deleted submissions for good, deleting a workspace or the account itself &mdash;
-            get in touch through{" "}
+            A workspace owner can delete the workspace and everything in it from its
+            settings, and you can delete your own account from the profile menu, which also
+            deletes any workspace you are the only person in. Both remove the data from the
+            app at once, and it leaves the database provider’s backups as they roll over.
+            An account that is the only owner of a workspace
+            other people use cannot be deleted until that workspace is deleted or handed
+            over. For anything else &mdash; a copy of what we hold, a correction, erasing
+            deleted submissions for good, handing a workspace over &mdash; get in touch
+            through{" "}
             <TextLink href="https://corey.co" external>
               corey.co
             </TextLink>{" "}
@@ -196,7 +203,9 @@ export default function PrivacyPage() {
           <h2>Changes to this page</h2>
           <p>
             When this changes we will update the date at the top and say what changed rather
-            than silently swapping the text. On 2026-12-04 we added Headstream and its cookie,
+            than silently swapping the text. On 2026-12-31 we described deleting a workspace
+            or your account yourself, in the app, which used to need a message to us. On
+            2026-12-04 we added Headstream and its cookie,
             partial answers on multi-step forms, referrer and ad click ids, the 90-day limit on
             attached files and how deletion really works, and noted that Google sign-in is not
             switched on yet. The 2026-12-03 version replaced the one

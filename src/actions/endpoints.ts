@@ -11,7 +11,9 @@ import {
   createEndpoint,
   renameEndpointByPublicId,
   setEndpointArchived,
+  setEndpointThankYouUrl,
 } from "@/lib/workspaces/endpoints";
+import { checkThankYouUrl } from "@/lib/ingest/respond";
 
 /**
  * Endpoint mutations (#50).
@@ -118,5 +120,36 @@ export async function setEndpointArchivedAction(
     archived
       ? "Archived. It has stopped accepting submissions; the ones it already has are still here."
       : "Restored. It is accepting submissions again.",
+  );
+}
+
+/**
+ * Saves the endpoint's thank-you page, or clears it when the field is empty
+ * or the "Use the default page" button was pressed.
+ *
+ * Checked here with `checkThankYouUrl`, the same structural rule `_redirect`
+ * gets, so a `javascript:` or `//evil.example` value never reaches the column;
+ * the ingest path checks it again on every redirect.
+ */
+export async function setThankYouUrlAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const access = await requireMember(String(formData.get("slug") ?? ""));
+  if ("error" in access) return access.error;
+
+  const clearing = formData.get("intent") === "clear";
+  const checked = checkThankYouUrl(clearing ? "" : String(formData.get("thankYouUrl") ?? ""));
+  if (!checked.ok) return formError(checked.message);
+
+  const publicId = String(formData.get("publicId") ?? "");
+  const saved = await setEndpointThankYouUrl(access.workspace.id, publicId, checked.url);
+  if (!saved) return formError(MESSAGES.gone);
+
+  revalidatePath(`/app/${access.workspace.slug}/endpoints/${publicId}`);
+  return formSuccess(
+    checked.url === null
+      ? "Saved. People see our default thank-you page after they submit."
+      : "Saved. People go to your page after they submit.",
   );
 }

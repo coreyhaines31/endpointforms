@@ -89,6 +89,7 @@ export async function getEndpointByPublicId(
         name: endpoints.name,
         createdAt: endpoints.createdAt,
         archivedAt: endpoints.deletedAt,
+        thankYouUrl: endpoints.thankYouUrl,
         hasSchema: sql<boolean>`(${endpoints.activeSchemaVersionId} is not null)`,
         submissionCount: sql<number>`count(${submissions.id})::int`,
         awaitingCount: sql<number>`(count(${submissions.id}) filter (where ${submissions.verdict} = 'awaiting'))::int`,
@@ -114,6 +115,7 @@ export async function getEndpointByPublicId(
         endpoints.createdAt,
         endpoints.deletedAt,
         endpoints.activeSchemaVersionId,
+        endpoints.thankYouUrl,
       )
       .limit(1);
 
@@ -186,6 +188,27 @@ export async function renameEndpointByPublicId(
     const updated = await ws.tx
       .update(endpoints)
       .set({ name, updatedAt: new Date() })
+      .where(ws.whereIncludingDeleted(endpoints, eq(endpoints.publicId, publicId)))
+      .returning({ id: endpoints.id });
+
+    return updated.length > 0;
+  });
+}
+
+/**
+ * Sets or clears the endpoint's thank-you page. False when it is not this
+ * workspace's. `url` must already have passed `checkThankYouUrl`; the ingest
+ * path checks it again on every redirect regardless.
+ */
+export async function setEndpointThankYouUrl(
+  workspaceId: string,
+  publicId: string,
+  url: string | null,
+): Promise<boolean> {
+  return withWorkspace(workspaceId, async (ws) => {
+    const updated = await ws.tx
+      .update(endpoints)
+      .set({ thankYouUrl: url, updatedAt: new Date() })
       .where(ws.whereIncludingDeleted(endpoints, eq(endpoints.publicId, publicId)))
       .returning({ id: endpoints.id });
 
