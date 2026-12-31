@@ -55,12 +55,12 @@ export default async function EndpointsPage({
         />
 
         {live.length === 0 ? (
-          <EmptyState title="Nothing is pointed here yet.">
-            Create an endpoint above, change one attribute on a form you already
-            have, and the next person who submits it shows up in the inbox —
-            stamped, timestamped, and yours to export. It emails you about each
-            one from the moment it exists, and the endpoint will offer to read
-            the page your form is already on.
+          <EmptyState title="No endpoints yet.">
+            Create an endpoint above, then point a form you already have at it by
+            changing the form’s action. The next person who submits it shows up in
+            the inbox, ready to export, and you get an email about each one from
+            the start. The endpoint page can also copy the fields from a form
+            already on your site.
           </EmptyState>
         ) : (
           <EndpointTable slug={workspace.slug} endpoints={live} />

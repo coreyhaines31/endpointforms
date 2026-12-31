@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PLAIN_TERMS } from "@/lib/plain-terms";
 import Link from "next/link";
 
 import { Container } from "@/components/container";
@@ -43,9 +44,9 @@ export default async function DemoSubmissionsPage({
       <p className="font-mono text-label uppercase text-muted-foreground">Submissions</p>
       <h1 className="mt-4 text-h2">{AWAITING.toLocaleString("en-GB")} submissions awaiting verdict</h1>
       <p className="mt-3 max-w-[60ch] text-base text-muted-foreground">
-        Out of {TOTAL.toLocaleString("en-GB")} in this workspace. A submission awaits a verdict
-        until something downstream says what it was worth — that is the number the split tests
-        rank on.
+        Out of {TOTAL.toLocaleString("en-GB")} in this workspace. A verdict is what happened to
+        the lead: won, lost or disqualified. Each submission waits for one until your CRM or a
+        CSV upload records it.
       </p>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -70,7 +71,7 @@ export default async function DemoSubmissionsPage({
       </div>
 
       <Panel className="mt-6">
-        <PanelHeader title="Filter" description="By Origin stamp. The app also filters by endpoint, verdict, spam state, date and text." />
+        <PanelHeader title="Filter" description="By Origin stamp, which shows how each one arrived. The app also filters by endpoint, verdict, spam state, date and text." />
         <PanelBody>
           <ul className="flex flex-wrap gap-2">
             <li>
@@ -109,8 +110,8 @@ export default async function DemoSubmissionsPage({
               <tr>
                 <Th>Received</Th>
                 <Th>Submitted</Th>
-                <Th>Origin</Th>
-                <Th>Verdict</Th>
+                <Th hint={PLAIN_TERMS.origin.short}>Origin</Th>
+                <Th hint={PLAIN_TERMS.verdict.short}>Verdict</Th>
                 <Th>Source</Th>
                 <Th>Endpoint</Th>
               </tr>

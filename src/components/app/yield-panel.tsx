@@ -2,6 +2,7 @@ import { EmptyState, Panel, PanelBody, PanelHeader } from "@/components/app/pane
 import { DataTable, Td, Th } from "@/components/app/table";
 import { Stat, StatGrid, VerdictNote } from "@/components/tools/readout";
 import { formatPercent } from "@/lib/tools/engine";
+import { PLAIN_TERMS } from "@/lib/plain-terms";
 import { currencyLabel, formatCents } from "@/lib/yield/money";
 import type { YieldGroup, YieldReport } from "@/lib/yield/types";
 
@@ -46,14 +47,19 @@ export function YieldPanel({
 }) {
   return (
     <Panel className={className}>
-      <PanelHeader title={title} description={description} action={action} />
+      <PanelHeader
+        title={title}
+        subtitle={PLAIN_TERMS.yield.long}
+        description={description}
+        action={action}
+      />
 
       {report.submissions === 0 ? (
         <EmptyState title="Nothing to weigh yet.">
-          Yield is completion rate with the outcome attached, so it needs
-          submissions first and outcomes second. Point a form at this endpoint,
-          then post back what each lead turned into — won, lost or disqualified
-          — with the workspace’s verdict key or a CSV.
+          Yield needs two things: submissions, and a record of what each lead
+          turned into (won, lost or disqualified). Point a form at this endpoint
+          first. Outcomes come from your CRM or a CSV, using an outcome API key
+          from the workspace settings.
         </EmptyState>
       ) : (
         <>
@@ -359,11 +365,11 @@ export function YieldBreakdown({
 }) {
   return (
     <Panel className={className}>
-      <PanelHeader title={title} description={description} />
+      <PanelHeader title={title} subtitle={PLAIN_TERMS.yield.long} description={description} />
       {groups.length === 0 ? (
         <EmptyState title="Nothing to slice yet.">
-          Once submissions arrive they will be grouped here, and the groups that
-          produce deals will separate from the ones that only produce fills.
+          Once submissions arrive they are grouped here, so you can see which
+          ones bring in deals and which only bring in form fills.
         </EmptyState>
       ) : (
         <DataTable
@@ -376,7 +382,7 @@ export function YieldBreakdown({
                 <Th>{keyLabel}</Th>
                 <Th numeric>Submissions</Th>
                 <Th numeric>Won</Th>
-                <Th numeric>Yield rate</Th>
+                <Th numeric hint={PLAIN_TERMS.yield.short}>Yield rate</Th>
                 <Th numeric>Open</Th>
                 <Th numeric>Value</Th>
               </tr>

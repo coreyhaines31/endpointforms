@@ -135,7 +135,7 @@ export function SpamListsForm({ slug, entries }: { slug: string; entries: SpamLi
 
       {entries.length === 0 ? (
         <EmptyState title="No entries yet.">
-          These beat every heuristic we have, in both directions. If a real
+          These override the automatic spam checks, in both directions. If a real
           customer keeps getting flagged, put their domain on “never flag” and
           the score stops being consulted for them entirely.
         </EmptyState>

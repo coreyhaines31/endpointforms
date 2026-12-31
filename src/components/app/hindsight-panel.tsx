@@ -1,4 +1,5 @@
 import { EmptyState, Panel, PanelBody, PanelHeader } from "@/components/app/panel";
+import { PLAIN_TERMS } from "@/lib/plain-terms";
 import { DataTable, Td, Th } from "@/components/app/table";
 import { VerdictNote } from "@/components/tools/readout";
 import { formatNumber, formatPercent } from "@/lib/tools/engine";
@@ -55,6 +56,7 @@ export function HindsightPanel({
     <Panel className={className}>
       <PanelHeader
         title={report.test.name}
+        subtitle={`Hindsight split test. ${PLAIN_TERMS.hindsight.scored}`}
         description="Variants ranked on Yield — what the submissions turned out to be worth — beside the completion rate every other form builder would rank them on."
         action={action}
       />
@@ -121,11 +123,11 @@ export function HindsightPanel({
         </>
       ) : (
         <>
-          <EmptyState title="Nothing has been served yet.">
-            Start the test and traffic splits between the arms below. Submissions
-            land against whichever variant the visitor was shown; the outcomes
-            follow weeks later, and this panel says what it can at every stage in
-            between — including that it cannot say anything yet.
+          <EmptyState title="No one has seen this test yet.">
+            Start the test and visitors are split between the versions below. Each
+            submission counts toward the version that person saw. The outcomes
+            follow weeks later, and this panel says what it can at every stage,
+            including when it cannot say anything yet.
           </EmptyState>
           <PanelBody className="border-t border-border">
             <Scoreboard report={report} />
@@ -390,7 +392,7 @@ function ArmTable({ report }: { report: HindsightReport }) {
             <Th numeric>Submissions</Th>
             <Th numeric>Completion</Th>
             <Th numeric>Won</Th>
-            <Th numeric>Yield</Th>
+            <Th numeric hint={PLAIN_TERMS.yield.short}>Yield</Th>
             <Th numeric>Open</Th>
             <Th numeric>Value</Th>
           </tr>
@@ -730,7 +732,8 @@ export function HindsightList({
       {tests.length === 0 ? (
         <EmptyState title="No tests on this endpoint yet.">
           A Hindsight test runs two or more versions of this form and ranks them
-          on Yield. It will not declare a winner until the outcomes have landed,
+          on which one brought in won deals. It will not declare a winner until
+          the outcomes have landed,
           which is usually weeks — so the sooner one starts, the sooner it has
           something to say.
         </EmptyState>

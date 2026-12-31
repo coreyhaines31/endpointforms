@@ -24,10 +24,13 @@ export function Panel({
 
 export function PanelHeader({
   title,
+  subtitle,
   description,
   action,
 }: {
   title: string;
+  /** A plain-words line under a named term, from `src/lib/plain-terms.ts`. */
+  subtitle?: string;
   description?: React.ReactNode;
   action?: React.ReactNode;
 }) {
@@ -35,6 +38,9 @@ export function PanelHeader({
     <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-5 py-4">
       <div className="min-w-0">
         <h2 className="text-h4">{title}</h2>
+        {subtitle ? (
+          <p className="mt-1 max-w-[60ch] text-sm text-foreground">{subtitle}</p>
+        ) : null}
         {description ? (
           <p className="mt-1.5 max-w-[60ch] text-sm text-muted-foreground">{description}</p>
         ) : null}
