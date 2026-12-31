@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PLAIN_TERMS } from "@/lib/plain-terms";
 import { notFound } from "next/navigation";
 
 import { Container } from "@/components/container";
@@ -144,6 +145,7 @@ export default async function SubmissionDetailPage({
       <Panel className="mt-6">
         <PanelHeader
           title="Outcome"
+          subtitle={`Verdict. ${PLAIN_TERMS.verdict.long}`}
           description="What happened downstream. Until something says otherwise, a submission awaits a verdict — which is a real state, not a missing one."
         />
         <dl className="[&>div:last-child]:border-b-0">
@@ -226,9 +228,10 @@ export default async function SubmissionDetailPage({
         />
         {submission.deliveries.length === 0 ? (
           <EmptyState title="Nothing is forwarding this endpoint yet.">
-            Destinations — webhook, email, Slack, your CRM — land with #42. Until
-            one exists, the submission lives here and in your exports, which is
-            everything it needs to not be lost.
+            Nothing sends this endpoint’s submissions anywhere yet. Add an email,
+            webhook, Slack or Google Sheets destination on the endpoint’s
+            destinations page. Until then this submission is kept here and in
+            your exports, so nothing is lost.
           </EmptyState>
         ) : (
           <DataTable

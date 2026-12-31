@@ -26,6 +26,8 @@ Submissions contain personal data from the people who filled in the form. Show t
 
 ## Docs
 
+- [Docs hub](https://endpointforms.com/docs): setup guides for people. Quick start, pointing an existing HTML form at an endpoint, installing on Webflow, Framer, WordPress and plain HTML, the four embed modes, thank-you redirects with `_redirect`, spam protection with the `_ef_hp` honeypot, UTM and click ID capture, email notifications, CSV/JSON export, webhooks, Zapier, Google Sheets and Slack.
+- [Support](https://endpointforms.com/support): answers to common questions and how to contact a person.
 - [Agent access: REST, MCP and CLI](https://github.com/coreyhaines31/endpointforms/blob/development/docs/33-agent-api.md)
 - [Agent onboarding](https://github.com/coreyhaines31/endpointforms/blob/development/docs/32-agent-onboarding.md)
 - [HTTP API: submissions and outcomes](https://github.com/coreyhaines31/endpointforms/blob/development/docs/26-api.md)

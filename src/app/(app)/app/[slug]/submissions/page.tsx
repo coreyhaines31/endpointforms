@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PLAIN_TERMS } from "@/lib/plain-terms";
 
 import { Container } from "@/components/container";
 import { EmptyState, Panel, PanelHeader } from "@/components/app/panel";
@@ -14,6 +15,7 @@ import { listEndpointsWithStats } from "@/lib/workspaces/endpoints";
 import { countPartialsMatching, listPartials } from "@/lib/workspaces/partials";
 import { PartialsTable } from "@/components/app/partials-table";
 import { InboxLanes } from "@/components/app/inbox-lanes";
+import { SetupInboxSeen } from "@/components/app/setup-checklist";
 import { requireWorkspace } from "@/lib/workspaces/server";
 import {
   filtersToSearchParams,
@@ -83,6 +85,9 @@ export default async function SubmissionsPage({
 
   return (
     <Container className="pt-10">
+      {/* Ticks "See it in the inbox" on the overview's setup checklist, once
+          there is something here to have seen. */}
+      {page.total > 0 ? <SetupInboxSeen slug={workspace.slug} /> : null}
       <p className="font-mono text-label uppercase text-muted-foreground">
         {onPartials ? "Unfinished" : "Submissions"}
       </p>
@@ -115,9 +120,9 @@ export default async function SubmissionsPage({
           {page.total > 0 ? (
             <p className="mt-3 max-w-[60ch] text-base text-muted-foreground">
               Out of {page.total.toLocaleString("en-GB")}{" "}
-              {filtered ? "matching this filter" : "in this workspace"}. A submission
-              awaits a verdict until something downstream says what it was worth — that
-              is the number the split tests will eventually rank on.
+              {filtered ? "matching this filter" : "in this workspace"}. A verdict is
+              what happened to the lead: won, lost or disqualified. Each submission
+              waits for one until your CRM or a CSV upload records it.
             </p>
           ) : null}
         </>
@@ -197,8 +202,8 @@ export default async function SubmissionsPage({
               <tr>
                 <Th>Received</Th>
                 <Th>Submitted</Th>
-                <Th>Origin</Th>
-                <Th>Verdict</Th>
+                <Th hint={PLAIN_TERMS.origin.short}>Origin</Th>
+                <Th hint={PLAIN_TERMS.verdict.short}>Verdict</Th>
                 <Th>Source</Th>
                 <Th>Endpoint</Th>
               </tr>

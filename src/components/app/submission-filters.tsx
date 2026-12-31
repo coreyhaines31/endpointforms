@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react";
+import { PLAIN_TERMS } from "@/lib/plain-terms";
 import Link from "next/link";
 
 import type { EndpointListItem, SubmissionFilters } from "@/lib/workspaces/types";
@@ -116,6 +117,7 @@ export function SubmissionFilterBar({
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <CheckGroup
           legend="Origin"
+          hint={PLAIN_TERMS.origin.short}
           name="origin"
           options={ORIGINS}
           selected={filters.origin as readonly string[]}
@@ -123,6 +125,7 @@ export function SubmissionFilterBar({
         {onPartials ? null : (
           <CheckGroup
             legend="Verdict"
+            hint={PLAIN_TERMS.verdict.short}
             name="verdict"
             options={VERDICTS}
             selected={filters.verdict as readonly string[]}
@@ -153,11 +156,14 @@ export function SubmissionFilterBar({
 
 function CheckGroup({
   legend,
+  hint,
   name,
   options,
   selected,
 }: {
   legend: string;
+  /** Plain words under a named term, from `src/lib/plain-terms.ts`. */
+  hint?: string;
   name: string;
   options: readonly { value: string; label: string }[];
   selected: readonly string[];
@@ -166,6 +172,11 @@ function CheckGroup({
     <fieldset className="min-w-0">
       <legend className="font-mono text-label uppercase text-muted-foreground">
         {legend}
+        {hint ? (
+          <span className="mt-0.5 block font-sans text-xs normal-case tracking-normal">
+            {hint}
+          </span>
+        ) : null}
       </legend>
       <div className="mt-2.5 flex flex-wrap gap-2">
         {options.map((option) => (

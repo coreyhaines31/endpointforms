@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PLAIN_TERMS } from "@/lib/plain-terms";
 import { notFound } from "next/navigation";
 
 import { Container } from "@/components/container";
@@ -165,6 +166,7 @@ export default async function EndpointDetailPage({
       <Panel className="mt-6">
         <PanelHeader
           title="Hindsight"
+          subtitle={PLAIN_TERMS.hindsight.long}
           description={
             splitTests.length > 0
               ? `${splitTests.length} split ${splitTests.length === 1 ? "test" : "tests"} on this endpoint, ranked on Yield rather than on completion rate. A test here will not name a winner until the outcomes have landed.`
@@ -217,10 +219,10 @@ export default async function EndpointDetailPage({
 
         {rows.length === 0 ? (
           <EmptyState title="Nothing has arrived here yet.">
-            Copy the snippet above into your page, or fire the curl command at it
-            from a terminal. The first submission shows up here within seconds of
-            landing — stamped Human, Agent or Unverified, with the reasons
-            attached.
+            Paste the form snippet above into your page, or run the curl test
+            from a terminal. The first submission shows up here within seconds,
+            marked Human, Agent or Unverified to show how it arrived, with the
+            reasons attached.
           </EmptyState>
         ) : (
           <DataTable
@@ -232,8 +234,8 @@ export default async function EndpointDetailPage({
               <tr>
                 <Th>Received</Th>
                 <Th>Submitted</Th>
-                <Th>Origin</Th>
-                <Th>Verdict</Th>
+                <Th hint={PLAIN_TERMS.origin.short}>Origin</Th>
+                <Th hint={PLAIN_TERMS.verdict.short}>Verdict</Th>
               </tr>
             </thead>
             <tbody className="[&>tr:last-child>td]:border-b-0">

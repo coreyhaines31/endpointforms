@@ -1,4 +1,5 @@
 import { EmptyState, Panel, PanelBody, PanelHeader } from "@/components/app/panel";
+import { PLAIN_TERMS } from "@/lib/plain-terms";
 import { DataTable, Td, Th } from "@/components/app/table";
 import type { OriginReason } from "@/lib/workspaces/types";
 
@@ -30,6 +31,7 @@ export function OriginPanel({
               ? "Why this is stamped Agent"
               : "Why this is Unverified"
         }
+        subtitle={`Origin. ${PLAIN_TERMS.origin.long}`}
         description="The stamp is an observation about which door was used and how coherently, not a risk score. Here is everything it was made of."
       />
 
@@ -42,8 +44,8 @@ export function OriginPanel({
 
       {signals.length === 0 ? (
         <EmptyState title="No signals were recorded for this submission.">
-          It predates the Origin decision being written down, or arrived through a
-          path that does not score. The stamp above is what the row carries.
+          It arrived before these checks were recorded, or through a route that
+          is not checked. The stamp above is what it carries.
         </EmptyState>
       ) : (
         <DataTable

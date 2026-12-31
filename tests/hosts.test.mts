@@ -38,6 +38,10 @@ function check(name: string, host: string | null, path: string, want: string, se
 
 console.log("\nsite: endpointforms.com");
 check("marketing page is served", "endpointforms.com", "/features", "serve");
+check("the docs hub is served", "endpointforms.com", "/docs", "serve");
+check("a docs guide is served", "endpointforms.com", "/docs/webflow", "serve");
+check("the support page is served", "endpointforms.com", "/support", "serve");
+check("the docs hub is served on www.", "www.endpointforms.com", "/docs", "serve");
 check("home is served", "endpointforms.com", "/", "serve");
 check("www is the site too", "www.endpointforms.com", "/tools", "serve");
 check(
@@ -69,6 +73,8 @@ check("login is served", "app.endpointforms.com", "/login", "serve");
 check("auth API is served", "app.endpointforms.com", "/api/auth/session", "serve");
 check("root goes into the app", "app.endpointforms.com", "/", "307 https://app.endpointforms.com/app");
 check("marketing goes to the site", "app.endpointforms.com", "/features", "308 https://endpointforms.com/features");
+check("docs on the app host go to the site", "app.endpointforms.com", "/docs/quick-start", "308 https://endpointforms.com/docs/quick-start");
+check("support on the app host goes to the site", "app.endpointforms.com", "/support", "308 https://endpointforms.com/support");
 check("a hosted form goes to the render domain", "app.endpointforms.com", "/f/abc123def456", "308 https://endpointforms.app/f/abc123def456");
 
 console.log("\nrender: endpointforms.app and workspaces");
@@ -79,6 +85,7 @@ check("ingest is served", "acme.endpointforms.app", "/e/abc123def456/mcp", "serv
 check("root goes to the site", "endpointforms.app", "/", "308 https://endpointforms.com/");
 check("a workspace root goes to the site", "acme.endpointforms.app", "/", "308 https://endpointforms.com/");
 check("marketing goes to the site", "endpointforms.app", "/features", "308 https://endpointforms.com/features");
+check("support on a form host goes to the site", "acme.endpointforms.app", "/support", "308 https://endpointforms.com/support");
 check("the app never answers here", "endpointforms.app", "/app/acme", "308 https://app.endpointforms.com/app/acme");
 check("nor on a workspace subdomain", "acme.endpointforms.app", "/login", "308 https://app.endpointforms.com/login");
 

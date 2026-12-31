@@ -44,7 +44,7 @@ export default function DemoOverviewPage() {
       <p className="mt-3 font-mono text-sm text-muted-foreground">demo.endpointforms.app</p>
 
       <p className="mt-6 max-w-[60ch] text-base text-muted-foreground">
-        {awaiting.toLocaleString("en-GB")} submissions are awaiting a verdict.{" "}
+        {awaiting.toLocaleString("en-GB")} submissions are awaiting a verdict (won, lost or disqualified).{" "}
         <Link
           href="/demo/submissions"
           className="rounded-sm text-foreground underline decoration-border-control underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"

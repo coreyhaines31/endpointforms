@@ -42,6 +42,8 @@ const columns: { heading: string; links: FooterLink[] }[] = [
   {
     heading: "Learn",
     links: [
+      { href: "/docs", label: "Docs" },
+      { href: "/support", label: "Support" },
       { href: ARGUMENT_PATH, label: "The argument" },
       { href: "/spam", label: "Stopping form spam" },
       { href: "/glossary", label: "Glossary" },

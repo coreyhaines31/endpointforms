@@ -88,8 +88,8 @@ export function SpamPanel({
 
       {signals.length === 0 ? (
         <EmptyState title="No spam signals were recorded for this submission.">
-          It arrived before spam scoring existed, or through a path that does not
-          score. Nothing about it was hidden or held back.
+          It arrived before spam scoring existed, or through a route that is not
+          scored. Nothing about it was hidden or held back.
         </EmptyState>
       ) : (
         <DataTable
