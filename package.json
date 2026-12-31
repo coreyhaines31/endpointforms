@@ -120,6 +120,7 @@
   },
   "overrides": {
     "cross-spawn": "^7.1.2",
-    "systeminformation": "^5.33.47"
+    "systeminformation": "^5.33.47",
+    "@modelcontextprotocol/sdk": "^1.32.3"
   }
 }
