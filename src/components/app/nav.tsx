@@ -29,7 +29,7 @@ export function activeSlugFrom(pathname: string): string | null {
   const match = /^\/app\/([^/]+)/.exec(pathname);
   if (!match) return null;
   const slug = match[1];
-  return slug === "new" || slug === "invitations" ? null : slug;
+  return slug === "new" || slug === "invitations" || slug === "account" ? null : slug;
 }
 
 /**

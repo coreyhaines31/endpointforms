@@ -1,5 +1,5 @@
 /**
- * Self-serve deletion of a workspace.
+ * Self-serve deletion: a workspace, and an account.
  *
  * Against a real Postgres, as the application role, with row-level security
  * on — the same footing the app runs on — because the two things worth proving
@@ -10,7 +10,8 @@
  *      after the delete every one of them is empty for that workspace. The
  *      table list comes from `workspaceScopedTableNames`, so a table added to
  *      the schema later is covered without anyone editing this file.
- *   2. **Authorization.** Only an owner deletes a workspace.
+ *   2. **Authorization.** Only an owner deletes a workspace; an account
+ *      deletion that would strand teammates is refused and changes nothing.
  *
  * Each "nothing was deleted" assertion has a positive control beside it: the
  * same rows are counted before, and a neighbouring workspace's rows are
@@ -26,13 +27,17 @@ import { sqlClient, unsafeDb } from "../src/db/client.ts";
 import { describeDatabase } from "../src/db/env.ts";
 import { newEndpointPublicId, newId, newSubmissionPublicId } from "../src/db/ids.ts";
 import {
+  authSessions,
+  emailCodes,
   endpoints,
   memberships,
   users,
+  verdictApiKeys,
   workspaces,
   workspaceScopedTableNames,
 } from "../src/db/schema.ts";
 import { deleteWorkspace } from "../src/lib/workspaces/delete.ts";
+import { accountDeletionPlan, deleteAccount } from "../src/lib/auth/delete-account.ts";
 
 let pass = 0;
 let fail = 0;
@@ -160,6 +165,82 @@ async function main() {
       2,
     );
     t("deleting it again finds nothing to delete", await deleteWorkspace(doomed, owner), { ok: false, reason: "not-owner" });
+  }
+
+  // -------------------------------------------------------------------------
+  console.log("\ndeleting an account");
+  {
+    const me = await user("me");
+    const teammate = await user("teammate");
+    const otherOwner = await user("other-owner");
+    const coOwner = await user("co-owner");
+
+    const solo = await workspace("solo", [[me, "owner"]]);
+    const stranding = await workspace("stranding", [[me, "owner"], [teammate, "member"]]);
+    const theirs = await workspace("theirs", [[otherOwner, "owner"], [me, "member"]]);
+    const shared = await workspace("shared", [[me, "owner"], [coOwner, "owner"]]);
+    for (const id of [solo, stranding, theirs, shared]) await fill(id, me);
+
+    await unsafeDb.insert(authSessions).values([
+      { sessionToken: `me-${newId()}`, userId: me, expires: new Date(Date.now() + 86_400_000) },
+      { sessionToken: `me-${newId()}`, userId: me, expires: new Date(Date.now() + 86_400_000) },
+      { sessionToken: `mate-${newId()}`, userId: teammate, expires: new Date(Date.now() + 86_400_000) },
+    ]);
+    await unsafeDb.insert(emailCodes).values({
+      email: `me${EMAIL_DOMAIN}`,
+      codeHash: "x",
+      expiresAt: new Date(Date.now() + 600_000),
+    });
+
+    const plan = await accountDeletionPlan(me);
+    const names = (list: { slug: string }[]) => list.map((w) => w.slug.slice(PREFIX.length)).sort();
+    t("the plan deletes the workspace only I am in", names(plan.deletes), ["solo"]);
+    t("leaves the ones someone else can still run", names(plan.leaves), ["shared", "theirs"]);
+    t("and is blocked by the one I alone own with a teammate in it", names(plan.blocks), ["stranding"]);
+    t("naming how many people it would strand", plan.blocks[0]?.otherMembers, 1);
+
+    const blocked = await deleteAccount(me);
+    t("deleting is refused while that is so", blocked.ok ? "deleted" : blocked.reason, "blocked");
+    t("and nothing was deleted: the solo workspace's data is all there", await counts(solo), every(1));
+    t("nor the account", (await unsafeDb.select({ id: users.id }).from(users).where(eq(users.id, me))).length, 1);
+    t(
+      "nor its sessions",
+      (await unsafeDb.select().from(authSessions).where(eq(authSessions.userId, me))).length,
+      2,
+    );
+
+    // The way out the screen offers: deal with that workspace first.
+    t("deleting the stranding workspace first works", await deleteWorkspace(stranding, me), { ok: true });
+
+    const done = await deleteAccount(me);
+    t("then the account deletes", done.ok, true);
+    t("reporting the workspace that went with it", done.ok ? names(done.deletedWorkspaces) : null, ["solo"]);
+    t("the account row is gone", (await unsafeDb.select({ id: users.id }).from(users).where(eq(users.id, me))).length, 0);
+    t("and every sign-in session, which signs it out everywhere", (await unsafeDb.select().from(authSessions).where(eq(authSessions.userId, me))).length, 0);
+    t(
+      "and its outstanding sign-in codes",
+      (await unsafeDb.select().from(emailCodes).where(eq(emailCodes.email, `me${EMAIL_DOMAIN}`))).length,
+      0,
+    );
+    t("the solo workspace is gone, all of it", [await exists(solo), await counts(solo)], [false, every(0)]);
+
+    // The ones left behind carry on, minus one membership each.
+    for (const [name, id] of [["theirs", theirs], ["shared", shared]] as const) {
+      const left = await counts(id);
+      t(`${name} still exists with its data`, [await exists(id), left.submissions, left.endpoints], [true, 1, 1]);
+      t(`${name} has one member fewer`, left.memberships, 1);
+    }
+    const [key] = await unsafeDb
+      .select({ createdBy: verdictApiKeys.createdByUserId })
+      .from(verdictApiKeys)
+      .where(eq(verdictApiKeys.workspaceId, theirs));
+    t("a key I created in their workspace stays, no longer naming me", key, { createdBy: null });
+    t(
+      "a teammate's session is not touched",
+      (await unsafeDb.select().from(authSessions).where(eq(authSessions.userId, teammate))).length,
+      1,
+    );
+    t("deleting it again finds no account", ((await deleteAccount(me)) as { reason?: string }).reason, "not-found");
   }
 }
 
