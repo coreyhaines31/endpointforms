@@ -179,9 +179,10 @@ export default function PrivacyPage() {
             deletes any workspace you are the only person in. Both remove the data from the
             app at once, and it leaves the database provider’s backups as they roll over.
             An account that is the only owner of a workspace
-            other people use cannot be deleted until that workspace is deleted or handed
-            over. For anything else &mdash; a copy of what we hold, a correction, erasing
-            deleted submissions for good, handing a workspace over &mdash; get in touch
+            other people use cannot be deleted until that workspace is deleted, or its
+            owner transfers ownership to another member from the workspace&rsquo;s members
+            page. For anything else &mdash; a copy of what we hold, a correction, erasing
+            deleted submissions for good &mdash; get in touch
             through{" "}
             <TextLink href="https://corey.co" external>
               corey.co
