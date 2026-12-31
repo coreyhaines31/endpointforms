@@ -33,6 +33,10 @@ export default function EmailNotificationsPage() {
           when the submission has them.
         </li>
         <li>
+          <strong>Open in Endpoint Forms</strong> takes you to the submission in the app,
+          where you can see how it arrived, its spam checks and its outcome.
+        </li>
+        <li>
           <strong>Replying goes to the person who filled in the form</strong>, when the
           form has a field called <code>email</code>, <code>work_email</code> or{" "}
           <code>workEmail</code> with a valid address in it.

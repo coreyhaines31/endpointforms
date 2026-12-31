@@ -57,6 +57,7 @@ import { createCipheriv, randomBytes } from "node:crypto";
 import { decrypt, isEncrypted, openUnboundV1 } from "../src/lib/crypto/encrypt.ts";
 import type { SubmissionPayload } from "../src/lib/destinations/types.ts";
 import type { SpamState } from "../src/lib/spam/types.ts";
+import { submissionAppUrl } from "../src/lib/site.ts";
 
 // Plain `node` leaves NODE_ENV unset, which the encryption module treats as
 // production and refuses without a key — deliberately, because the migration
@@ -1074,6 +1075,43 @@ console.log("\nemail adapter");
   ok("a person's Not spam removes it", !/Spam/.test((await subjectFor("not_spam")).subject));
   ok("a clear submission has none", !/Spam/.test((await subjectFor("clear")).subject));
   ok("nor does a delivery with no spam state, such as a test", !/Spam/.test((await subjectFor(undefined)).subject));
+
+  // The link back to the submission (#151).
+  const previousApp = process.env.NEXT_PUBLIC_APP_URL;
+  process.env.NEXT_PUBLIC_APP_URL = "https://forms.selfhosted.example/";
+  const link = submissionAppUrl("northwind", "sub_abc123");
+  t(
+    "the link uses the configured app host, not ours, and no double slash",
+    link,
+    "https://forms.selfhosted.example/app/northwind/submissions/sub_abc123",
+  );
+  delete process.env.NEXT_PUBLIC_APP_URL;
+  t(
+    "and defaults to the hosted app",
+    submissionAppUrl("northwind", "sub_abc123"),
+    "https://app.endpointforms.com/app/northwind/submissions/sub_abc123",
+  );
+  if (previousApp !== undefined) process.env.NEXT_PUBLIC_APP_URL = previousApp;
+
+  const { impl: linkImpl, calls: linkCalls } = fakeFetch({ status: 200 });
+  await deliverEmail({
+    workspaceId: WS,
+    destinationName: "Sales inbox",
+    payload: payload(),
+    config,
+    fetchImpl: linkImpl,
+    submissionUrl: link,
+  });
+  const linked = JSON.parse(String(linkCalls[0].init.body));
+  ok("the text part carries the link", linked.text.includes(link), linked.text);
+  ok("the html part links to it", linked.html.includes(`href="${link}"`), linked.html);
+  const { impl: noLinkImpl, calls: noLinkCalls } = fakeFetch({ status: 200 });
+  await deliverEmail({ workspaceId: WS, destinationName: "Sales inbox", payload: payload({ test: true }), config, fetchImpl: noLinkImpl });
+  const unlinked = JSON.parse(String(noLinkCalls[0].init.body));
+  ok(
+    "a test delivery, which has no submission to open, has no link",
+    !unlinked.html.includes("Open in Endpoint Forms") && !unlinked.text.includes("Open it in"),
+  );
 
   const rejected = await deliverEmail({
     workspaceId: WS,

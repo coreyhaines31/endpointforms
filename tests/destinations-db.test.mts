@@ -268,7 +268,7 @@ async function main() {
 }
 
 // ---------------------------------------------------------------------------
-// The notification says when a lead is spam (lead-quality workflow)
+// The notification says when a lead is spam, and links to it (#151)
 // ---------------------------------------------------------------------------
 
 /**
@@ -290,10 +290,15 @@ async function notificationMarksSpam(fixture: Fixture) {
   await updateDestination(fixture.workspaceId, notification!.id, { enabled: false });
 
   const previousKey = process.env.POSTSHIBA_API_KEY;
+  const previousApp = process.env.NEXT_PUBLIC_APP_URL;
   process.env.POSTSHIBA_API_KEY = "ps_test_key";
+  delete process.env.NEXT_PUBLIC_APP_URL;
   const subjects: string[] = [];
+  const bodies: { text: string; html: string }[] = [];
   const fakeMail = (async (_url: string | URL | Request, init?: RequestInit) => {
-    subjects.push(JSON.parse(String(init?.body)).subject);
+    const sent = JSON.parse(String(init?.body));
+    subjects.push(sent.subject);
+    bodies.push({ text: sent.text, html: sent.html });
     return new Response('{"queued":true}', { status: 200 });
   }) as typeof fetch;
 
@@ -316,6 +321,11 @@ async function notificationMarksSpam(fixture: Fixture) {
     });
     t("a flagged lead is still delivered", flagged.delivered, 1);
     ok("with [Spam] in front of the subject", /^\[Spam\] /.test(subjects[0] ?? ""), subjects[0]);
+    // #151: the same delivery links to the submission's page in the app, built
+    // from the workspace the row belongs to.
+    const link = `https://app.endpointforms.com/app/${SLUG}/submissions/${ack.id}`;
+    ok("the text part links to the submission in the app", bodies[0]?.text.includes(link), bodies[0]?.text);
+    ok("and so does the html part", bodies[0]?.html.includes(`href="${link}"`), bodies[0]?.html);
 
     const [reviewer] = await unsafeDb.select({ id: users.id }).from(users).where(eq(users.email, EMAIL));
     await reviewSubmissionSpam(fixture.workspaceId, ack.id, "not_spam", reviewer!.id);
@@ -328,6 +338,7 @@ async function notificationMarksSpam(fixture: Fixture) {
   } finally {
     if (previousKey === undefined) delete process.env.POSTSHIBA_API_KEY;
     else process.env.POSTSHIBA_API_KEY = previousKey;
+    if (previousApp !== undefined) process.env.NEXT_PUBLIC_APP_URL = previousApp;
   }
 }
 

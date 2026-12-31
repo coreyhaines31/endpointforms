@@ -10,6 +10,18 @@ export const SITE_URL =
 export const APP_URL =
   process.env.NEXT_PUBLIC_APP_URL ?? "https://app.endpointforms.com";
 
+/**
+ * A submission's page in the app, as an absolute URL for emails (#151).
+ *
+ * Read from the environment at call time rather than from `APP_URL`, the way
+ * `src/lib/api/context.ts` reads it, so a self-hoster's configured host is
+ * the one in the link and a test can set it.
+ */
+export function submissionAppUrl(workspaceSlug: string, submissionPublicId: string): string {
+  const base = (process.env.NEXT_PUBLIC_APP_URL ?? "https://app.endpointforms.com").replace(/\/+$/, "");
+  return `${base}/app/${encodeURIComponent(workspaceSlug)}/submissions/${encodeURIComponent(submissionPublicId)}`;
+}
+
 export const GITHUB_REPO = "coreyhaines31/endpointforms";
 export const GITHUB_URL = `https://github.com/${GITHUB_REPO}`;
 export const GITHUB_ISSUES_URL = `${GITHUB_URL}/issues`;

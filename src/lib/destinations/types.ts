@@ -197,6 +197,12 @@ export type AdapterContext = {
    * the lead, such as the email notification's `[Spam]` subject marker.
    */
   spamState?: SpamState;
+  /**
+   * Where this submission lives in the app, or absent for a test delivery,
+   * which has no submission to open (#151). Same reasoning as `spamState` for
+   * keeping it out of the payload.
+   */
+  submissionUrl?: string;
 };
 
 export type Adapter = {

@@ -63,14 +63,14 @@ export async function deliverEmail(context: AdapterContext): Promise<AdapterResu
     config.subject?.trim() || defaultSubject(context.payload),
     context.spamState,
   );
-  const text = textBody(context.payload);
+  const text = textBody(context.payload, context.submissionUrl);
 
   const result = await sendMail(
     {
       to: config.to,
       subject,
       text,
-      html: htmlBody(context.payload),
+      html: htmlBody(context.payload, context.submissionUrl),
       replyTo: replyTo(context.payload) ?? undefined,
     },
     { fetchImpl: context.fetchImpl, timeoutMs: context.timeoutMs },
@@ -122,7 +122,7 @@ function replyTo(payload: SubmissionPayload): string | null {
   return value && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? value : null;
 }
 
-function textBody(payload: SubmissionPayload): string {
+function textBody(payload: SubmissionPayload, submissionUrl?: string): string {
   const { submission, endpoint, delivery } = payload;
   const lines: string[] = [];
 
@@ -150,11 +150,12 @@ function textBody(payload: SubmissionPayload): string {
     );
   }
   lines.push(`Submission ID: ${submission.id}`);
+  if (submissionUrl) lines.push("", `Open it in Endpoint Forms: ${submissionUrl}`);
 
   return lines.join("\n");
 }
 
-function htmlBody(payload: SubmissionPayload): string {
+function htmlBody(payload: SubmissionPayload, submissionUrl?: string): string {
   const { submission, endpoint, delivery } = payload;
 
   const rows = Object.entries(submission.values)
@@ -172,7 +173,7 @@ function htmlBody(payload: SubmissionPayload): string {
 ${banner}<p style="margin:0;font:600 12px/1.5 ui-monospace,monospace;color:#6b6b66;text-transform:uppercase">${escapeHtml(ORIGIN_LABEL[submission.origin])} submission</p>
 <h1 style="margin:8px 0 20px;font:600 22px/1.3 system-ui,sans-serif;color:#1a1a17">${escapeHtml(endpoint.name)}</h1>
 <table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse">${rows}</table>
-<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #e5e0d3;font:13px/1.7 system-ui,sans-serif;color:#6b6b66">
+${submissionUrl ? `<p style="margin:24px 0 0"><a href="${escapeHtml(submissionUrl)}" style="display:inline-block;padding:10px 16px;border:1px solid #1a1a17;border-radius:6px;font:600 14px/1.2 system-ui,sans-serif;color:#1a1a17;text-decoration:none">Open in Endpoint Forms</a></p>\n` : ""}<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #e5e0d3;font:13px/1.7 system-ui,sans-serif;color:#6b6b66">
 Submitted ${escapeHtml(submission.submittedAt)}<br>
 Submission ID <code>${escapeHtml(submission.id)}</code>
 </p>

@@ -11,6 +11,7 @@ import {
   endpoints,
   formSchemas,
   submissions,
+  workspaces,
 } from "../../db/schema.ts";
 import { readStoredDocument } from "../schema/format.ts";
 import type { SpamState } from "../spam/types.ts";
@@ -446,6 +447,8 @@ export type DeliveryJob = {
   declaredFields: string[] | null;
   /** The submission's spam state as of this delivery, read fresh for every attempt. */
   spamState: SpamState;
+  /** For the link back to the submission in the app (#151). */
+  workspaceSlug: string;
 };
 
 /**
@@ -486,8 +489,10 @@ export async function loadDeliveryJob(
         endpointPublicId: endpoints.publicId,
         endpointName: endpoints.name,
         schemaFields: formSchemas.fields,
+        workspaceSlug: workspaces.slug,
       })
       .from(submissions)
+      .innerJoin(workspaces, eq(workspaces.id, submissions.workspaceId))
       .innerJoin(
         endpoints,
         and(
@@ -555,6 +560,7 @@ export async function loadDeliveryJob(
           ? null
           : (readStoredDocument(row.schemaFields)?.fields.map((field) => field.key) ?? null),
       spamState: row.spamState,
+      workspaceSlug: row.workspaceSlug,
       destinations: targets
         .filter((target) => options.includeDisabled === true || target.enabled)
         .map((target) => ({
