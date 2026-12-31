@@ -201,23 +201,8 @@ export function resolveRedirect(request: Request, requested: string | null): str
   const fallback = defaultThanksUrl(request);
   if (!requested) return fallback;
 
-  // A header-splitting attempt, or a value mangled in transit.
-  if (/[\r\n]/.test(requested)) return fallback;
-
-  const trimmed = requested.trim();
-  if (trimmed === "") return fallback;
-
-  // Protocol-relative `//evil.example` would otherwise resolve to a foreign host.
-  if (trimmed.startsWith("//")) return fallback;
-
-  let target: URL;
-  try {
-    target = new URL(trimmed, request.url);
-  } catch {
-    return fallback;
-  }
-
-  if (target.protocol !== "http:" && target.protocol !== "https:") return fallback;
+  const target = parseRedirectTarget(requested, request.url);
+  if (!target) return fallback;
 
   const here = safeHost(request.url);
   if (target.host === here) return target.toString();
@@ -226,6 +211,36 @@ export function resolveRedirect(request: Request, requested: string | null): str
   if (claimed && target.host !== claimed) return fallback;
 
   return target.toString();
+}
+
+/**
+ * The structural half of the rule above: whether a value is a web address a
+ * browser can safely be sent to at all, before asking whose host it names.
+ *
+ * Returns the parsed target, or null for a header-splitting attempt, an empty
+ * value, a protocol-relative `//evil.example`, anything that does not parse,
+ * and every scheme but http and https (`javascript:`, `data:` and the rest).
+ * Relative values resolve against `base`; without one they do not parse.
+ */
+export function parseRedirectTarget(value: string, base?: string): URL | null {
+  // A header-splitting attempt, or a value mangled in transit.
+  if (/[\r\n]/.test(value)) return null;
+
+  const trimmed = value.trim();
+  if (trimmed === "") return null;
+
+  // Protocol-relative `//evil.example` would otherwise resolve to a foreign host.
+  if (trimmed.startsWith("//")) return null;
+
+  let target: URL;
+  try {
+    target = base === undefined ? new URL(trimmed) : new URL(trimmed, base);
+  } catch {
+    return null;
+  }
+
+  if (target.protocol !== "http:" && target.protocol !== "https:") return null;
+  return target;
 }
 
 function safeHost(value: string | null): string | null {
