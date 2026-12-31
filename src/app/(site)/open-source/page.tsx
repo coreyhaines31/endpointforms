@@ -210,7 +210,7 @@ export default function OpenSourcePage() {
               <span className="sr-only">on GitHub (opens in a new tab)</span>
             </a>
             <p className="text-sm text-muted-foreground">
-              Or <TextLink href="/signup">use the hosted version</TextLink> — free while
+              Or <TextLink href="/signup" prefetch={false}>use the hosted version</TextLink> — free while
               we’re early.
             </p>
           </div>

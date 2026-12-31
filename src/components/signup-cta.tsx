@@ -6,6 +6,14 @@ import { cn } from "@/lib/utils";
 
 export const SIGNUP_PATH = "/signup";
 
+/*
+ * Links to `/signup` and `/login` pass `prefetch={false}`. On the marketing
+ * host both paths 308 to the app host (`src/lib/hosts.ts`), and Next's
+ * prefetch follows that redirect cross-origin and fails CORS, logging an error
+ * on every page. A click is a full navigation to another host either way, so
+ * the prefetch never had anything to offer.
+ */
+
 /** The line under every sign-up button. One place, so the price never drifts. */
 export const FREE_NOTE = "Free while we’re early. No card, no submission caps.";
 
@@ -32,6 +40,7 @@ export function SignupCta({ className, note, selfHost = true, demo = false }: Si
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Link
           href={SIGNUP_PATH}
+          prefetch={false}
           className="signal-fill inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-md pl-4 pr-3 text-base font-medium transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           Start free

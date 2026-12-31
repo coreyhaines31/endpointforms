@@ -8,7 +8,13 @@ import {
   GITHUB_URL,
 } from "@/lib/site";
 
-type FooterLink = { href: string; label: string; external?: boolean };
+type FooterLink = {
+  href: string;
+  label: string;
+  external?: boolean;
+  /** On the app host, so not prefetched: see `src/components/signup-cta.tsx`. */
+  appHost?: boolean;
+};
 
 // Three short columns, per docs/05 §8.2. Everything in Tier 0 is reachable
 // from here; /thanks is the one deliberate exception.
@@ -20,8 +26,8 @@ const columns: { heading: string; links: FooterLink[] }[] = [
       { href: "/solutions/agencies", label: "For agencies" },
       { href: "/solutions/in-house-ppc", label: "For in-house PPC" },
       { href: "/open-source", label: "Open source" },
-      { href: "/signup", label: "Start free" },
-      { href: "/login", label: "Sign in" },
+      { href: "/signup", label: "Start free", appHost: true },
+      { href: "/login", label: "Sign in", appHost: true },
     ],
   },
   {
@@ -115,7 +121,11 @@ export function SiteFooter() {
                         <span className="sr-only"> (opens in a new tab)</span>
                       </a>
                     ) : (
-                      <Link href={link.href} className={linkClass}>
+                      <Link
+                        href={link.href}
+                        prefetch={link.appHost ? false : undefined}
+                        className={linkClass}
+                      >
                         {link.label}
                       </Link>
                     )}
