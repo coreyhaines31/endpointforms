@@ -325,6 +325,16 @@ export function AppSidebar({
             <Button type="submit">Save changes</Button>
           </div>
         </form>
+        <p className="mt-6 border-t border-border pt-4 text-sm text-muted-foreground">
+          Leaving for good?{" "}
+          <Link
+            href="/app/account"
+            onClick={() => settings.current?.close()}
+            className="rounded-sm text-foreground underline decoration-border-control underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            Delete your account
+          </Link>
+        </p>
       </dialog>
     </>
   );

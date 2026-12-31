@@ -67,6 +67,29 @@ const ok = (name: string, cond: boolean, detail?: unknown) => {
   if (!cond && detail !== undefined) console.log(`        ${JSON.stringify(detail)}`);
 };
 
+/** One RFC 4180 line into cells, enough for the exports these tests read. */
+function csvRow(line: string): string[] {
+  const cells: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    if (quoted) {
+      if (char === '"' && line[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (char === '"') quoted = false;
+      else cell += char;
+    } else if (char === '"') quoted = true;
+    else if (char === ",") {
+      cells.push(cell);
+      cell = "";
+    } else cell += char;
+  }
+  cells.push(cell);
+  return cells;
+}
+
 /** The ApiError code a call failed with, or "ok". */
 async function codeOf(fn: () => Promise<unknown>): Promise<string> {
   try {
@@ -346,6 +369,68 @@ async function main() {
     t("search across values", search.data.map((s) => s.values.email), ["lead3@example.com"]);
     const pct = await listSubmissions(ctxA, { q: "%" });
     t("a % in a search is a literal, not a wildcard", pct.data.length, 0);
+  }
+
+  // -------------------------------------------------------------------------
+  console.log("\nspam columns in exports");
+  {
+    // One row per state. `not_spam` carries a score over the bar on purpose:
+    // the score said spam and a person overruled it, so `flagged` must follow
+    // the person, not the number.
+    const states = [
+      [a.submissionPublicIds[1], "flagged", 7],
+      [a.submissionPublicIds[3], "not_spam", 9],
+      [a.submissionPublicIds[4], "confirmed_spam", 12],
+      [a.submissionPublicIds[5], "clear", 1],
+    ] as const;
+    for (const [publicId, spamState, spamScore] of states) {
+      await unsafeDb.update(submissions).set({ spamState, spamScore }).where(eq(submissions.publicId, publicId));
+    }
+    try {
+      const csv = await exportSubmissions(ctxA, { format: "csv" });
+      const [header, ...lines] = csv.body.replace(/^﻿/, "").trimEnd().split("\r\n").map(csvRow);
+      const col = (name: string) => header.indexOf(name);
+      ok("the CSV has spam_flagged, spam_state and spam_score", col("spam_flagged") > 0 && col("spam_state") > 0 && col("spam_score") > 0, header);
+      const byId = new Map(lines.map((cells) => [cells[col("submission_id")], cells]));
+      t(
+        "each row reads flagged/state/score",
+        states.map(([publicId]) => {
+          const cells = byId.get(publicId) ?? [];
+          return [cells[col("spam_flagged")], cells[col("spam_state")], cells[col("spam_score")]];
+        }),
+        [
+          ["true", "flagged", "7"],
+          ["false", "not_spam", "9"],
+          ["true", "confirmed_spam", "12"],
+          ["false", "clear", "1"],
+        ],
+      );
+
+      const json = JSON.parse((await exportSubmissions(ctxA, { format: "json" })).body) as {
+        submissions: { id: string; spam: { flagged: boolean; state: string; score: number } }[];
+      };
+      const spamOf = (publicId: string) => {
+        const spam = json.submissions.find((s) => s.id === publicId)?.spam;
+        return spam ? [spam.flagged, spam.state, spam.score] : null;
+      };
+      t(
+        "and the JSON export carries the same, as types",
+        states.map(([publicId]) => spamOf(publicId)),
+        [
+          [true, "flagged", 7],
+          [false, "not_spam", 9],
+          [true, "confirmed_spam", 12],
+          [false, "clear", 1],
+        ],
+      );
+    } finally {
+      for (const [index, publicId] of a.submissionPublicIds.entries()) {
+        await unsafeDb
+          .update(submissions)
+          .set({ spamState: index === 1 ? "flagged" : "clear", spamScore: 0 })
+          .where(eq(submissions.publicId, publicId));
+      }
+    }
   }
 
   // -------------------------------------------------------------------------

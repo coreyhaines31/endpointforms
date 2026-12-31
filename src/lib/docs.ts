@@ -114,7 +114,7 @@ export const DOCS: readonly DocEntry[] = [
     group: "handle-submissions",
     title: "Send people to your own thank-you page",
     summary:
-      "Add a hidden _redirect field and visitors land on your page after they submit, instead of ours.",
+      "Set a thank-you page on the endpoint, or add a hidden _redirect field, and visitors land on your page after they submit instead of ours.",
   },
   {
     slug: "spam-protection",

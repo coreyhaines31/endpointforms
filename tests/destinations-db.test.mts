@@ -86,6 +86,7 @@ import {
 // #64 and #65: the notification an endpoint is created with, and the inbox
 // marker for a submission nothing was ever attempted for.
 import { createEndpoint } from "../src/lib/workspaces/endpoints.ts";
+import { reviewSubmissionSpam } from "../src/lib/spam/review.ts";
 import {
   listSubmissions,
   parseSubmissionFilters,
@@ -259,9 +260,85 @@ async function main() {
     await claimsWhoseDestinationGoesAway(fixture, receiver);
     await supersededClaims(fixture, receiver);
     await notifiedByDefault(fixture);
+    await notificationMarksSpam(fixture);
     await wentNowhere(fixture, receiver);
   } finally {
     await new Promise<void>((resolve) => receiver.server.close(() => resolve()));
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The notification says when a lead is spam, and links to it (#151)
+// ---------------------------------------------------------------------------
+
+/**
+ * Through the real ingest path and the real dispatch, with only the mail
+ * provider faked: a submission the spam checks flag is still emailed, with
+ * `[Spam]` in front of the subject, and a person's "Not spam" takes it off the
+ * next delivery. The spam state is read from the row on every attempt rather
+ * than carried from ingest, which is what that second half proves.
+ */
+async function notificationMarksSpam(fixture: Fixture) {
+  console.log("\nthe notification marks spam");
+
+  const created = await createEndpoint(fixture.workspaceId, "Spam-checked form", {
+    notifyEmail: EMAIL,
+  });
+  const [notification] = await listDestinations(fixture.workspaceId, created.publicId);
+  // Paused while the lead arrives, so the ingest path's own dispatch cannot
+  // reach a real mail provider. `force` below redelivers to it anyway.
+  await updateDestination(fixture.workspaceId, notification!.id, { enabled: false });
+
+  const previousKey = process.env.POSTSHIBA_API_KEY;
+  const previousApp = process.env.NEXT_PUBLIC_APP_URL;
+  process.env.POSTSHIBA_API_KEY = "ps_test_key";
+  delete process.env.NEXT_PUBLIC_APP_URL;
+  const subjects: string[] = [];
+  const bodies: { text: string; html: string }[] = [];
+  const fakeMail = (async (_url: string | URL | Request, init?: RequestInit) => {
+    const sent = JSON.parse(String(init?.body));
+    subjects.push(sent.subject);
+    bodies.push({ text: sent.text, html: sent.html });
+    return new Response('{"queued":true}', { status: 200 });
+  }) as typeof fetch;
+
+  try {
+    // The decoy field is filled, which is what a form-filling bot does.
+    const ack = await (
+      await submit(created.publicId, { name: "Spammy McBot", _ef_hp: "https://spam.example" })
+    ).json();
+    await drainDispatch();
+    const [row] = await unsafeDb
+      .select({ spamState: submissions.spamState })
+      .from(submissions)
+      .where(eq(submissions.publicId, ack.id));
+    t("the fixture really is flagged", row?.spamState, "flagged");
+
+    const flagged = await deliverSubmission(fixture.workspaceId, ack.id, {
+      destinationId: notification!.id,
+      force: true,
+      fetchImpl: fakeMail,
+    });
+    t("a flagged lead is still delivered", flagged.delivered, 1);
+    ok("with [Spam] in front of the subject", /^\[Spam\] /.test(subjects[0] ?? ""), subjects[0]);
+    // #151: the same delivery links to the submission's page in the app, built
+    // from the workspace the row belongs to.
+    const link = `https://app.endpointforms.com/app/${SLUG}/submissions/${ack.id}`;
+    ok("the text part links to the submission in the app", bodies[0]?.text.includes(link), bodies[0]?.text);
+    ok("and so does the html part", bodies[0]?.html.includes(`href="${link}"`), bodies[0]?.html);
+
+    const [reviewer] = await unsafeDb.select({ id: users.id }).from(users).where(eq(users.email, EMAIL));
+    await reviewSubmissionSpam(fixture.workspaceId, ack.id, "not_spam", reviewer!.id);
+    await deliverSubmission(fixture.workspaceId, ack.id, {
+      destinationId: notification!.id,
+      force: true,
+      fetchImpl: fakeMail,
+    });
+    ok("and once a person says Not spam, the next one has no marker", !/^\[Spam\]/.test(subjects[1] ?? "[Spam]"), subjects[1]);
+  } finally {
+    if (previousKey === undefined) delete process.env.POSTSHIBA_API_KEY;
+    else process.env.POSTSHIBA_API_KEY = previousKey;
+    if (previousApp !== undefined) process.env.NEXT_PUBLIC_APP_URL = previousApp;
   }
 }
 

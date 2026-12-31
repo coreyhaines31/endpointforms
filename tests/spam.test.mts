@@ -38,6 +38,12 @@ import {
 import { checkContent, checkEmailDomains } from "../src/lib/spam/content.ts";
 import { mintOriginToken } from "../src/lib/origin/index.ts";
 import { PHRASE_RULES, MARKUP_RULES } from "../src/lib/spam/rules.ts";
+import { isSpam, spamViewOf } from "../src/lib/spam/flag.ts";
+import {
+  filtersToSearchParams,
+  hasActiveFilters,
+  parseSubmissionFilters,
+} from "../src/lib/workspaces/submissions.ts";
 
 process.env.ORIGIN_TOKEN_SECRET = "spam-test-secret";
 
@@ -643,6 +649,35 @@ console.log("\nDefaults");
 {
   t("the shipped threshold is the documented one", DEFAULT_SPAM_POLICY.threshold, SPAM_THRESHOLD);
   ok("every signal is on by default", Object.values(DEFAULT_SPAM_POLICY).every((value) => value !== false));
+}
+
+// ---------------------------------------------------------------------------
+console.log("\nWhat counts as spam on screen, in the subject line and in exports");
+// ---------------------------------------------------------------------------
+{
+  t("a score over the bar is spam", isSpam("flagged"), true);
+  t("a person confirming it is spam", isSpam("confirmed_spam"), true);
+  t("a clear score is not", isSpam("clear"), false);
+  // The case that matters: the score said spam, a person said no. The badge,
+  // the [Spam] subject and spam_flagged all follow the person.
+  t("a person's Not spam overrules the score", isSpam("not_spam"), false);
+
+  const hidden = parseSubmissionFilters({ spam: "hide" });
+  t("spam=hide keeps the leads nobody calls spam", [...(hidden.spam ?? [])].sort(), ["clear", "not_spam"]);
+  t(
+    "and every state lands on exactly one side of hide/only",
+    (["clear", "flagged", "not_spam", "confirmed_spam"] as const).map(
+      (state) => (hidden.spam ?? []).includes(state) !== isSpam(state),
+    ),
+    [true, true, true, true],
+  );
+  const only = parseSubmissionFilters({ spam: "only" });
+  t("spam=only is the same states isSpam names", [...(only.spam ?? [])].sort(), ["confirmed_spam", "flagged"]);
+  t("an unknown value filters nothing", parseSubmissionFilters({ spam: "flagged" }).spam, []);
+  t("the view survives into pagination and export links", filtersToSearchParams(only).get("spam"), "only");
+  t("no view, no parameter", filtersToSearchParams(parseSubmissionFilters({})).has("spam"), false);
+  t("an API-style list that is not a view is not mislabelled", spamViewOf(["flagged"]), null);
+  ok("a spam view counts as an active filter", hasActiveFilters(hidden));
 }
 
 console.log(`\n${pass} passed, ${fail} failed\n`);

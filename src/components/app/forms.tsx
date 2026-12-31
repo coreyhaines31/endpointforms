@@ -468,6 +468,68 @@ export function RenameWorkspaceForm({
   );
 }
 
+/**
+ * A deletion that only goes through once a specific word is typed.
+ *
+ * Used for deleting a workspace (its URL name) and an account (its email).
+ * The button stays disabled until the text matches, so nobody presses it by
+ * accident, and the server action checks the same text again, so a crafted
+ * post without it is refused too.
+ */
+export function ConfirmDeleteForm({
+  action: deleteAction,
+  hidden = {},
+  expected,
+  label,
+  buttonLabel,
+  disabled = false,
+  caseInsensitive = false,
+}: {
+  action: (prev: FormState, formData: FormData) => Promise<FormState>;
+  hidden?: Record<string, string>;
+  expected: string;
+  label: string;
+  buttonLabel: string;
+  disabled?: boolean;
+  caseInsensitive?: boolean;
+}) {
+  const [state, action] = useActionState(deleteAction, idleFormState);
+  const [typed, setTyped] = useState("");
+  const normalise = (value: string) => (caseInsensitive ? value.trim().toLowerCase() : value.trim());
+  const matches = normalise(typed) === normalise(expected);
+
+  return (
+    <form action={action} noValidate>
+      {Object.entries(hidden).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="flex-1">
+          <Field
+            label={label}
+            name="confirm"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={typed}
+            onChange={(event) => setTyped(event.target.value)}
+            disabled={disabled}
+            invalid={state.status === "error"}
+          />
+        </div>
+        <SubmitButton
+          pendingLabel="Deleting…"
+          variant="destructive"
+          disabled={disabled || !matches}
+        >
+          {buttonLabel}
+        </SubmitButton>
+      </div>
+      <FormMessage state={state} />
+    </form>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Members and invitations
 // ---------------------------------------------------------------------------

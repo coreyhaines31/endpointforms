@@ -1,6 +1,7 @@
 import type { destinationKind } from "../../db/schema.ts";
 import type { OriginReason, OriginState } from "../origin/types.ts";
 import type { EmailVerification } from "../email-verification/types.ts";
+import type { SpamState } from "../spam/types.ts";
 
 /**
  * The shapes the delivery engine passes around.
@@ -189,6 +190,19 @@ export type AdapterContext = {
    * submitted it.
    */
   declaredFields?: readonly string[] | null;
+  /**
+   * The submission's spam state at the moment of this attempt, or absent for a
+   * test delivery. **Not in the payload**: the payload is a public contract
+   * that receivers already parse, and this is for adapters that show a person
+   * the lead, such as the email notification's `[Spam]` subject marker.
+   */
+  spamState?: SpamState;
+  /**
+   * Where this submission lives in the app, or absent for a test delivery,
+   * which has no submission to open (#151). Same reasoning as `spamState` for
+   * keeping it out of the payload.
+   */
+  submissionUrl?: string;
 };
 
 export type Adapter = {

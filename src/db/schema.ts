@@ -448,6 +448,18 @@ export const endpoints = pgTable(
       (): AnyPgColumn => formSchemas.id,
       { onDelete: "set null" },
     ),
+    /**
+     * Where a browser goes after a successful submission, set in the app.
+     * Null means the default thank-you page, which is every endpoint created
+     * before this column existed.
+     *
+     * Applies to the hosted form, and to plain HTML posts that do not name
+     * their own `_redirect` — an explicit `_redirect` still wins there, because
+     * it is the form owner's choice, made form by form. Validated with
+     * `parseRedirectTarget` in `src/lib/ingest/respond.ts` on save and again on
+     * every redirect, so a value written by anything else is not trusted.
+     */
+    thankYouUrl: text("thank_you_url"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     /** Soft delete. "I deleted the endpoint and lost the leads" is a support disaster. */

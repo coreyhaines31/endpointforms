@@ -201,23 +201,8 @@ export function resolveRedirect(request: Request, requested: string | null): str
   const fallback = defaultThanksUrl(request);
   if (!requested) return fallback;
 
-  // A header-splitting attempt, or a value mangled in transit.
-  if (/[\r\n]/.test(requested)) return fallback;
-
-  const trimmed = requested.trim();
-  if (trimmed === "") return fallback;
-
-  // Protocol-relative `//evil.example` would otherwise resolve to a foreign host.
-  if (trimmed.startsWith("//")) return fallback;
-
-  let target: URL;
-  try {
-    target = new URL(trimmed, request.url);
-  } catch {
-    return fallback;
-  }
-
-  if (target.protocol !== "http:" && target.protocol !== "https:") return fallback;
+  const target = parseRedirectTarget(requested, request.url);
+  if (!target) return fallback;
 
   const here = safeHost(request.url);
   if (target.host === here) return target.toString();
@@ -226,6 +211,113 @@ export function resolveRedirect(request: Request, requested: string | null): str
   if (claimed && target.host !== claimed) return fallback;
 
   return target.toString();
+}
+
+/**
+ * The structural half of the rule above: whether a value is a web address a
+ * browser can safely be sent to at all, before asking whose host it names.
+ *
+ * Returns the parsed target, or null for a header-splitting attempt, an empty
+ * value, a protocol-relative `//evil.example`, anything that does not parse,
+ * and every scheme but http and https (`javascript:`, `data:` and the rest).
+ * Relative values resolve against `base`; without one they do not parse.
+ */
+export function parseRedirectTarget(value: string, base?: string): URL | null {
+  // A header-splitting attempt, or a value mangled in transit.
+  if (/[\r\n]/.test(value)) return null;
+
+  const trimmed = value.trim();
+  if (trimmed === "") return null;
+
+  // Protocol-relative `//evil.example` would otherwise resolve to a foreign host.
+  if (trimmed.startsWith("//")) return null;
+
+  let target: URL;
+  try {
+    target = base === undefined ? new URL(trimmed) : new URL(trimmed, base);
+  } catch {
+    return null;
+  }
+
+  if (target.protocol !== "http:" && target.protocol !== "https:") return null;
+  return target;
+}
+
+// ---------------------------------------------------------------------------
+// The endpoint's own thank-you page, set in the app
+// ---------------------------------------------------------------------------
+
+/** Longer than any real thank-you URL, short enough to keep out of trouble. */
+export const THANK_YOU_URL_MAX_LENGTH = 2048;
+
+export type ThankYouUrlCheck =
+  | { ok: true; url: string | null }
+  | { ok: false; message: string };
+
+/**
+ * Checks a thank-you address someone typed into the endpoint's settings.
+ *
+ * The same structural rule `_redirect` gets, through the same function, with
+ * one difference: it has to be a full address. A relative `/thanks` on a
+ * `_redirect` means "on the site this form was posted from"; a setting is not
+ * posted from anywhere, so a relative value would silently mean "on our
+ * domain", which is never what someone setting their own page wants.
+ *
+ * There is deliberately no host check. `resolveRedirect`'s host check stops a
+ * stranger's form choosing where your endpoint sends people; this value is
+ * chosen by a member of the workspace, signed in, which is the person that
+ * check exists to protect.
+ *
+ * Empty means "use the default page", which is how the setting is cleared.
+ */
+export function checkThankYouUrl(raw: string): ThankYouUrlCheck {
+  const trimmed = raw.trim();
+  if (trimmed === "") return { ok: true, url: null };
+
+  if (trimmed.length > THANK_YOU_URL_MAX_LENGTH) {
+    return { ok: false, message: "That address is too long. Use a shorter page address." };
+  }
+
+  const target = parseRedirectTarget(raw);
+  if (target) return { ok: true, url: target.toString() };
+
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(trimmed)?.[1]?.toLowerCase();
+  if (scheme && scheme !== "http" && scheme !== "https") {
+    return {
+      ok: false,
+      message: "A thank-you page has to be a web page, with an address that starts with https:// or http://.",
+    };
+  }
+  return {
+    ok: false,
+    message:
+      "Use the full address of the page, starting with https://, for example https://www.yoursite.com/thank-you.",
+  };
+}
+
+/**
+ * Where a browser goes after a successful post, given the endpoint's setting.
+ *
+ * - A post naming its own `_redirect` keeps the rule it always had.
+ * - A post without one goes to the endpoint's thank-you page, when it has one.
+ * - The hosted form always names `_redirect`, but that value is our own
+ *   default thank-you page rather than a choice the owner made, so its route
+ *   sets `preferSetting` and the endpoint's page wins.
+ *
+ * The stored value is checked again here rather than trusted because it was
+ * checked on save: anything that wrote the column without going through the
+ * app — a migration, a script, a future API — gets the same rule, and a value
+ * that fails it falls through to exactly what would have happened without it.
+ */
+export function resolveThanksTarget(
+  request: Request,
+  input: { requested: string | null; configured: string | null; preferSetting?: boolean },
+): string {
+  const configured = input.configured ? parseRedirectTarget(input.configured) : null;
+  if (configured && (input.preferSetting === true || !input.requested)) {
+    return configured.toString();
+  }
+  return resolveRedirect(request, input.requested);
 }
 
 function safeHost(value: string | null): string | null {

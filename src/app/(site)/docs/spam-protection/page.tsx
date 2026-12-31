@@ -81,8 +81,9 @@ export default function SpamProtectionPage() {
         <li>It stays in the inbox, marked as spam, with each check and its points listed.</li>
         <li>
           It is still sent to your email and other destinations, like any other
-          submission, so nothing disappears without you knowing. The spam mark is shown in
-          the inbox; it is not part of what is sent to destinations.
+          submission, so nothing disappears without you knowing. Email notifications put{" "}
+          <code>[Spam]</code> at the start of the subject. Webhooks and other destinations
+          receive it unmarked.
         </li>
         <li>You can mark it as not spam, or confirm it is spam, from the submission’s page.</li>
       </ul>

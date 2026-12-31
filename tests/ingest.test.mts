@@ -38,7 +38,13 @@ import { describeDatabase } from "../src/db/env.ts";
 import { newEndpointPublicId, newId } from "../src/db/ids.ts";
 import { endpoints, formSchemas, submissions, users, workspaces } from "../src/db/schema.ts";
 import { sanitizeString } from "../src/lib/ingest/body.ts";
-import { handlePreflight, handleSubmission, handleUnsupportedMethod } from "../src/lib/ingest/handler.ts";
+import {
+  handlePreflight,
+  handleSubmission,
+  handleUnsupportedMethod,
+  type SubmissionOptions,
+} from "../src/lib/ingest/handler.ts";
+import { setEndpointThankYouUrl } from "../src/lib/workspaces/endpoints.ts";
 import { mintOriginToken } from "../src/lib/origin/token.ts";
 import type { OriginReason } from "../src/lib/origin/types.ts";
 import { checkRateLimit, resetRateLimits } from "../src/lib/ingest/rate-limit.ts";
@@ -225,6 +231,7 @@ async function main() {
   await concurrency(f);
   await attribution(f);
   await redirects(f);
+  await thankYouSetting(f);
   await routing(f);
   await origin(f);
   rateLimiting();
@@ -917,6 +924,83 @@ async function redirects(f: Fixture) {
     f.plain,
   );
   t("_redirect does not force a redirect for a json caller", ajax.status, 200);
+}
+
+/**
+ * The thank-you page set in the app, end to end through the ingest handler.
+ *
+ * The hosted form is driven the way its route drives this handler — with
+ * `preferThankYouSetting` and its own `_redirect` — because the route itself
+ * imports through the `@/` alias and cannot be loaded under plain `node`.
+ */
+async function thankYouSetting(f: Fixture) {
+  console.log("\nthank-you page set in the app");
+  const SAVED = "https://www.acme.example/thank-you";
+  const post = (fields: Record<string, string>, options: SubmissionOptions = {}, headers = BROWSER_HEADERS) =>
+    handleSubmission(urlencoded(f.plain, fields, { headers }), f.plain, options);
+
+  t("saving it through the app's function works", await setEndpointThankYouUrl(f.workspaceId, f.plain, SAVED), true);
+  t(
+    "and saving it into another workspace's endpoint does not",
+    await setEndpointThankYouUrl(newId(), f.plain, "https://evil.example/"),
+    false,
+  );
+
+  try {
+    const plain = await post({ email: "ty1@example.test" });
+    t("a plain HTML post with no _redirect goes to the saved page", plain.headers.get("location"), SAVED);
+
+    const explicit = await post(
+      { email: "ty2@example.test", _redirect: "https://acme.example/own-page" },
+      {},
+      { ...BROWSER_HEADERS, origin: "https://acme.example" },
+    );
+    t("a post with its own _redirect still goes there", explicit.headers.get("location"), "https://acme.example/own-page");
+
+    const hosted = await post(
+      { email: "ty3@example.test", _redirect: `/f/${f.plain}/thanks` },
+      { preferThankYouSetting: true },
+    );
+    t("the hosted form goes to the saved page instead of its own", hosted.headers.get("location"), SAVED);
+
+    const embedded = await post({ email: "ty4@example.test", _redirect: `/f/${f.plain}/thanks?ef_embed=inline` });
+    t(
+      "an embedded hosted form, which the route does not let prefer it, keeps its own page",
+      embedded.headers.get("location"),
+      `${BASE}/f/${f.plain}/thanks?ef_embed=inline`,
+    );
+
+    const json = await handleSubmission(urlencoded(f.plain, { email: "ty5@example.test" }, { headers: FETCH_HEADERS }), f.plain, {
+      preferThankYouSetting: true,
+    });
+    t("a fetch() caller still gets JSON", [json.status, json.headers.get("content-type")?.split(";")[0]], [200, "application/json"]);
+
+    // Written past the app, as a migration or a script could: checked again on
+    // the way out, and refused back to the ordinary default page.
+    await unsafeDb.update(endpoints).set({ thankYouUrl: "javascript:alert(1)" }).where(eq(endpoints.publicId, f.plain));
+    const poisoned = await post({ email: "ty6@example.test" }, { preferThankYouSetting: true });
+    ok(
+      "a stored javascript: is never sent to a browser",
+      (poisoned.headers.get("location") ?? "").startsWith(`${BASE}/thanks?s=`),
+      poisoned.headers.get("location"),
+    );
+    await unsafeDb.update(endpoints).set({ thankYouUrl: "//evil.example/phish" }).where(eq(endpoints.publicId, f.plain));
+    const relative = await post({ email: "ty7@example.test" });
+    ok(
+      "nor a stored //evil.example",
+      (relative.headers.get("location") ?? "").startsWith(`${BASE}/thanks?s=`),
+      relative.headers.get("location"),
+    );
+  } finally {
+    await setEndpointThankYouUrl(f.workspaceId, f.plain, null);
+  }
+
+  const cleared = await post({ email: "ty8@example.test" });
+  ok(
+    "cleared, it is the default page again",
+    (cleared.headers.get("location") ?? "").startsWith(`${BASE}/thanks?s=`),
+    cleared.headers.get("location"),
+  );
 }
 
 async function routing(f: Fixture) {
