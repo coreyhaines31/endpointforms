@@ -25,8 +25,10 @@ import { purgeWorkspace } from "../workspaces/delete.ts";
  * - **Blocks the deletion**: workspaces where you are the only owner and other
  *   people are members. Deleting the account would leave them in a workspace
  *   nobody can manage, and deleting the workspace would delete their work. The
- *   app has no way to promote a member yet, so the screen asks you to delete
- *   that workspace yourself, or ask us to hand it over.
+ *   screen points you to the workspace's members page to transfer ownership
+ *   to one of them (`transferOwnership` in `../workspaces/queries.ts`), or to
+ *   delete that workspace yourself. Once it is transferred you are a regular
+ *   member there, so it moves to "left" and deletion goes ahead.
  *
  * ## What goes with the person
  *
@@ -62,6 +64,12 @@ export type DeleteAccountResult =
   | { ok: true; deletedWorkspaces: AccountWorkspace[] }
   | { ok: false; reason: "blocked"; plan: AccountDeletionPlan }
   | { ok: false; reason: "not-found" };
+
+/** Why a blocked deletion was refused, and the way out: transfer, or delete. */
+export function blockedDeletionMessage(blocks: AccountDeletionPlan["blocks"]): string {
+  const names = blocks.map((workspace) => workspace.name).join(", ");
+  return `Your account was not deleted. You are the only owner of ${names}, and other people use it. Transfer ownership to one of them from the workspace’s members page first, or delete the workspace.`;
+}
 
 /** What deleting this person's account would do, for the confirmation screen. */
 export async function accountDeletionPlan(userId: string): Promise<AccountDeletionPlan> {
