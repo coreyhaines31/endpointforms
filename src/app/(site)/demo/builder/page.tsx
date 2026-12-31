@@ -52,7 +52,9 @@ export default function DemoBuilderPage() {
           published={published}
           draft={null}
           versions={versions}
-          formUrl={`https://${DEMO_SLUG}.${RENDER_DOMAIN}/f/${endpoint.publicId}`}
+          // The demo workspace is sample data: no form is published at its
+          // address, so there is no live form to link to.
+          formUrl={null}
           renderDomain={RENDER_DOMAIN}
           formAction="#"
           formRedirect="#"

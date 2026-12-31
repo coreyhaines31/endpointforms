@@ -7,12 +7,14 @@ type TextLinkProps = {
   className?: string;
   /** Opens in a new tab and appends an ↗. Use for anything off this domain. */
   external?: boolean;
+  /** Pass `false` for a link that redirects to another host, like `/signup`. */
+  prefetch?: false;
 };
 
 const base =
   "rounded-sm underline underline-offset-4 decoration-border-control hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-export function TextLink({ href, children, className, external }: TextLinkProps) {
+export function TextLink({ href, children, className, external, prefetch }: TextLinkProps) {
   if (external) {
     return (
       <a
@@ -29,7 +31,7 @@ export function TextLink({ href, children, className, external }: TextLinkProps)
   }
 
   return (
-    <Link href={href} className={cn(base, className)}>
+    <Link href={href} prefetch={prefetch} className={cn(base, className)}>
       {children}
     </Link>
   );

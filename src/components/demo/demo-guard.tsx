@@ -91,6 +91,7 @@ export function DemoGuard({ children }: { children: React.ReactNode }) {
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
               href={SIGNUP_PATH}
+              prefetch={false}
               data-demo-allow
               className="signal-fill inline-flex h-10 items-center rounded-md px-4 text-sm font-medium transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
